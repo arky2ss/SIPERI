@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\LiburMua;
+use App\Models\Mua;
+use App\Models\Pesanan;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class MuaController extends Controller
+{
+    public function pilihMua(Request $request): View
+    {
+        $paketId = $request->query('paket_id');
+        $muas = Mua::where('status', 'Tersedia')->get();
+
+        return view('pelanggan.pilih-mua', compact('muas', 'paketId'));
+    }
+
+    public function dashboard(Request $request): View
+    {
+        $muaId = $request->session()->get('mua_id');
+
+        $liburs = $muaId
+            ? LiburMua::where('mua_id', $muaId)->orderBy('tanggal_libur')->get()
+            : collect();
+
+        $pesanans = $muaId
+            ? Pesanan::with(['pelanggan', 'paket'])
+                ->where('mua_id', $muaId)
+                ->whereIn('status', ['terkonfirmasi', 'layanan_selesai', 'lunas'])
+                ->latest()
+                ->get()
+            : collect();
+
+        return view('mua.dashboard', compact('liburs', 'pesanans'));
+    }
+
+    public function simpan(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'nama_mua' => 'required|max:100|regex:/^[a-zA-Z\s.,-]+$/',
+            'email' => 'required|email|max:100|unique:mua,email',
+            'password' => 'required|min:6',
+            'spesialisasi' => 'required|max:150',
+            'pengalaman' => 'required|max:50',
+            'kontak' => 'required|max:20',
+            'status' => 'required|in:Tersedia,Libur',
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'max' => ':attribute maksimal :max karakter.',
+            'min' => ':attribute minimal :min karakter.',
+            'email' => 'Format email tidak valid.',
+            'unique' => ':attribute sudah terdaftar.',
+            'in' => 'Pilihan :attribute tidak valid.',
+            'regex' => ':attribute hanya boleh berisi huruf.',
+            'image' => ':attribute harus berupa file gambar.',
+            'mimes' => ':attribute harus berformat: :values.',
+        ]);
+
+        if ($request->hasFile('foto')) {
+            $validated['foto'] = $request->file('foto')->store('foto_mua', 'public');
+        }
+
+        Mua::create($validated);
+
+        return back()->with('success', 'Data MUA berhasil disimpan!');
+    }
+
+    public function update(Request $request, int $id): RedirectResponse
+    {
+        $mua = Mua::findOrFail($id);
+
+        $validated = $request->validate([
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'nama_mua' => 'required|max:100|regex:/^[a-zA-Z\s.,-]+$/',
+            'email' => ['required', 'email', 'max:100', Rule::unique('mua', 'email')->ignore($mua->id)],
+            'spesialisasi' => 'required|max:150',
+            'pengalaman' => 'required|max:50',
+            'kontak' => 'required|max:20',
+            'status' => 'required|in:Tersedia,Libur',
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'max' => ':attribute maksimal :max karakter.',
+            'email' => 'Format email tidak valid.',
+            'unique' => ':attribute sudah terdaftar.',
+            'in' => 'Pilihan :attribute tidak valid.',
+            'regex' => ':attribute hanya boleh berisi huruf.',
+            'image' => ':attribute harus berupa file gambar.',
+            'mimes' => ':attribute harus berformat: :values.',
+        ]);
+
+        if ($request->hasFile('foto')) {
+            if ($mua->foto) {
+                Storage::disk('public')->delete($mua->foto);
+            }
+            $validated['foto'] = $request->file('foto')->store('foto_mua', 'public');
+        }
+
+        $mua->update($validated);
+
+        return back()->with('success', 'Data MUA berhasil diperbarui!');
+    }
+
+    public function hapus(int $id): RedirectResponse
+    {
+        $mua = Mua::findOrFail($id);
+
+        if ($mua->foto) {
+            Storage::disk('public')->delete($mua->foto);
+        }
+
+        $mua->delete();
+
+        return back()->with('success', 'Data MUA berhasil dihapus!');
+    }
+
+    public function simpanLibur(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'mua_id' => 'required|exists:mua,id',
+            'tgl_libur' => 'required|date',
+            'alasan' => 'nullable|max:150',
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'exists' => 'Data MUA tidak ditemukan.',
+            'date' => 'Format tanggal tidak valid.',
+            'max' => ':attribute maksimal :max karakter.',
+        ]);
+
+        LiburMua::create([
+            'mua_id' => $validated['mua_id'],
+            'tanggal_libur' => $validated['tgl_libur'],
+            'alasan' => $validated['alasan'] ?? null,
+        ]);
+
+        return back()->with('success', 'Hari libur berhasil disimpan!');
+    }
+
+    public function hapusLibur(int $id): RedirectResponse
+    {
+        $libur = LiburMua::findOrFail($id);
+        $libur->delete();
+
+        return back()->with('success', 'Hari libur berhasil dihapus!');
+    }
+
+    public function selesaiLayanan(int $pesananId): RedirectResponse
+    {
+        $pesanan = Pesanan::findOrFail($pesananId);
+        $pesanan->update(['status' => 'layanan_selesai']);
+
+        return back()->with('success', 'Layanan berhasil ditandai selesai!');
+    }
+}

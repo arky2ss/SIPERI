@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Mua;
+use App\Models\Paket;
+use App\Models\Pesanan;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+class PesananController extends Controller
+{
+    public function aturJadwal(Request $request): View
+    {
+        $paket = $request->query('paket_id') ? Paket::find($request->query('paket_id')) : null;
+        $mua = $request->query('mua_id') ? Mua::find($request->query('mua_id')) : null;
+
+        return view('pelanggan.atur-jadwal', compact('paket', 'mua'));
+    }
+
+    public function simpanPesanan(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'pelanggan_id' => 'required|exists:pelanggan,id',
+            'paket_id' => 'required|exists:paket,id',
+            'mua_id' => 'required|exists:mua,id',
+            'tanggal' => 'required|date|after_or_equal:today',
+            'jam' => 'required|max:30',
+            'lokasi' => 'required|max:255',
+            'catatan' => 'nullable|max:500',
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'exists' => ':attribute tidak valid.',
+            'date' => 'Format tanggal tidak valid.',
+            'after_or_equal' => 'Tanggal acara minimal hari ini.',
+            'max' => ':attribute maksimal :max karakter.',
+        ]);
+
+        $paket = Paket::findOrFail($validated['paket_id']);
+        $totalBiaya = $paket->harga;
+        $nominalDp = (int) round($totalBiaya * 0.3);
+        $sisaPelunasan = $totalBiaya - $nominalDp;
+
+        $pesanan = Pesanan::create([
+            'no_pesanan' => '#ORD-'.now()->format('Ym').'-'.strtoupper(Str::random(4)),
+            'pelanggan_id' => $validated['pelanggan_id'],
+            'paket_id' => $validated['paket_id'],
+            'mua_id' => $validated['mua_id'],
+            'tanggal_acara' => $validated['tanggal'],
+            'jam_sesi' => $validated['jam'],
+            'lokasi_acara' => $validated['lokasi'],
+            'catatan' => $validated['catatan'] ?? null,
+            'total_biaya' => $totalBiaya,
+            'nominal_dp' => $nominalDp,
+            'sisa_pelunasan' => $sisaPelunasan,
+            'status' => 'menunggu_dp',
+        ]);
+
+        return redirect()->route('bayar_dp', ['id' => $pesanan->id])
+            ->with('success', 'Pesanan berhasil dibuat! Silakan unggah bukti pembayaran DP.');
+    }
+
+    public function bayarDp(Request $request): View
+    {
+        $pesanan = $request->query('id')
+            ? Pesanan::with(['paket', 'mua'])->find($request->query('id'))
+            : null;
+
+        return view('pelanggan.bayar-dp', compact('pesanan'));
+    }
+
+    public function simpanDp(Request $request, int $id): RedirectResponse
+    {
+        $pesanan = Pesanan::findOrFail($id);
+
+        $validated = $request->validate([
+            'bank_pengirim' => 'required|max:100',
+            'bukti_dp' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'max' => ':attribute maksimal :max karakter.',
+            'image' => ':attribute harus berupa file gambar.',
+            'mimes' => ':attribute harus berformat: :values.',
+        ]);
+
+        if ($pesanan->bukti_dp) {
+            Storage::disk('public')->delete($pesanan->bukti_dp);
+        }
+
+        $pathBukti = $request->file('bukti_dp')->store('bukti_dp', 'public');
+
+        $pesanan->update([
+            'bank_pengirim_dp' => $validated['bank_pengirim'],
+            'bukti_dp' => $pathBukti,
+            'status' => 'menunggu_verifikasi_dp',
+        ]);
+
+        return redirect()->route('pesanan_saya')
+            ->with('success', 'Bukti pembayaran DP berhasil diunggah dan menunggu verifikasi admin!');
+    }
+
+    public function pesananSaya(Request $request): View
+    {
+        $pelangganId = $request->session()->get('pelanggan_id');
+
+        $pesanans = $pelangganId
+            ? Pesanan::with(['paket', 'mua'])->where('pelanggan_id', $pelangganId)->latest()->get()
+            : collect();
+
+        return view('pelanggan.pesanan-saya', compact('pesanans'));
+    }
+
+    public function pelunasan(Request $request): View
+    {
+        $pesanan = $request->query('id')
+            ? Pesanan::with(['paket', 'mua'])->find($request->query('id'))
+            : null;
+
+        return view('pelanggan.pelunasan', compact('pesanan'));
+    }
+
+    public function simpanPelunasan(Request $request, int $id): RedirectResponse
+    {
+        $pesanan = Pesanan::findOrFail($id);
+
+        $validated = $request->validate([
+            'bank_pengirim' => 'required|max:100',
+            'bukti_pelunasan' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'max' => ':attribute maksimal :max karakter.',
+            'image' => ':attribute harus berupa file gambar.',
+            'mimes' => ':attribute harus berformat: :values.',
+        ]);
+
+        if ($pesanan->bukti_pelunasan) {
+            Storage::disk('public')->delete($pesanan->bukti_pelunasan);
+        }
+
+        $pathBukti = $request->file('bukti_pelunasan')->store('bukti_pelunasan', 'public');
+
+        $pesanan->update([
+            'bank_pengirim_pelunasan' => $validated['bank_pengirim'],
+            'bukti_pelunasan' => $pathBukti,
+            'status' => 'menunggu_verifikasi_pelunasan',
+        ]);
+
+        return redirect()->route('pesanan_saya')
+            ->with('success', 'Bukti pelunasan berhasil diunggah dan menunggu verifikasi admin!');
+    }
+}
