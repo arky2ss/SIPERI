@@ -43,20 +43,25 @@
       <p class="text-muted small m-0">Silahkan daftar akun Pelanggan baru</p>
     </div>
 
-    <form action="{{ route('login_pelanggan') }}" method="GET">
+    @if ($errors->any())
+      <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
+    @endif
+
+    <form action="{{ route('pelanggan.register.submit') }}" method="POST">
+      @csrf
       <div class="mb-3">
         <label for="name">Nama Lengkap:</label>
-        <input type="text" class="form-control" id="name" placeholder="Enter name" name="name" required>
+        <input type="text" class="form-control" id="name" placeholder="Enter name" name="name" value="{{ old('name') }}" required>
       </div>
 
       <div class="mb-3">
         <label for="email">Email:</label>
-        <input type="email" class="form-control" id="email" placeholder="Enter email" name="email" required>
+        <input type="email" class="form-control" id="email" placeholder="Enter email" name="email" value="{{ old('email') }}" required>
       </div>
 
       <div class="mb-3">
         <label for="phone">Nomor HP / WhatsApp:</label>
-        <input type="tel" class="form-control" id="phone" placeholder="Enter phone number" name="phone" required>
+        <input type="tel" class="form-control" id="phone" placeholder="Enter phone number" name="phone" value="{{ old('phone') }}" required>
       </div>
 
       <div class="mb-3">

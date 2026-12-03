@@ -26,7 +26,7 @@
           </p>
         </div>
         <div>
-          <a href="{{ route('pilih-mua') }}" class="btn btn-outline-custom w-100 py-2">
+          <a href="{{ session()->has('pelanggan_id') ? route('pilih-mua') : route('login_pelanggan') }}" class="btn btn-outline-custom w-100 py-2">
             Pilih Paket 1
           </a>
         </div>
@@ -45,7 +45,7 @@
           </p>
         </div>
         <div>
-          <a href="{{ route('pilih-mua') }}" class="btn btn-outline-custom w-100 py-2">
+          <a href="{{ session()->has('pelanggan_id') ? route('pilih-mua') : route('login_pelanggan') }}" class="btn btn-outline-custom w-100 py-2">
             Pilih Paket 2
           </a>
         </div>
@@ -65,7 +65,7 @@
           </p>
         </div>
         <div>
-          <a href="{{ route('pilih-mua') }}" class="btn btn-custom w-100 py-2">
+          <a href="{{ session()->has('pelanggan_id') ? route('pilih-mua') : route('login_pelanggan') }}" class="btn btn-custom w-100 py-2">
             Pilih Paket Komplit
           </a>
         </div>

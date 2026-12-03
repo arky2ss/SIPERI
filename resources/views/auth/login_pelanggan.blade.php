@@ -43,10 +43,19 @@
       <p class="text-muted small m-0">Silahkan masuk ke akun Pelanggan</p>
     </div>
 
-    <form action="{{ route('beranda') }}" method="GET">
+    @if (session('success'))
+      <div class="alert alert-success small py-2 mb-3">{{ session('success') }}</div>
+    @endif
+
+    @if ($errors->any())
+      <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
+    @endif
+
+    <form action="{{ route('pelanggan.login.submit') }}" method="POST">
+      @csrf
       <div class="mb-3 mt-3">
         <label for="email">Email:</label>
-        <input type="email" class="form-control" id="email" placeholder="Enter email" name="email" required>
+        <input type="email" class="form-control" id="email" placeholder="Enter email" name="email" value="{{ old('email') }}" required>
       </div>
 
       <div class="mb-3">

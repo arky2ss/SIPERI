@@ -171,4 +171,17 @@ class SiperiControllerTest extends TestCase
         $this->get(route('mua.libur.hapus', $libur->id))->assertRedirect();
         $this->assertDatabaseCount('libur_mua', 0);
     }
+
+    public function test_pilih_paket_beranda_mengarahkan_ke_login_jika_belum_masuk(): void
+    {
+        $this->get(route('beranda'))
+            ->assertOk()
+            ->assertSee('href="'.route('login_pelanggan').'"', false)
+            ->assertDontSee('href="'.route('pilih-mua').'"', false);
+
+        $this->withSession(['pelanggan_id' => 1])
+            ->get(route('beranda'))
+            ->assertOk()
+            ->assertSee('href="'.route('pilih-mua').'"', false);
+    }
 }
