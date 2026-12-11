@@ -21,7 +21,6 @@
       flex: 1;
     }
 
-    /* Warna Brand & Tombol Serasi dengan login_admin */
     .text-brand {
       color: #4e2d2d !important;
     }
@@ -60,7 +59,6 @@
       color: #ffffff !important;
     }
 
-    /* Kartu standar Bootstrap sederhana */
     .card-custom {
       background-color: #ffffff;
       border: 1px solid #e5e7eb;

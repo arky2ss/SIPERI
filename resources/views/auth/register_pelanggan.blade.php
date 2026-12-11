@@ -11,13 +11,11 @@
   <style>
     body {
       background-color: #f7f9f2;
-      /* Warna latar belakang halaman */
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
-    /* Style tombol masuk */
     .btn-custom {
       background-color: #633a3a !important;
       border-color: #633a3a !important;
