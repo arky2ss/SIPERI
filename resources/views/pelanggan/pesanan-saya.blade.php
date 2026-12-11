@@ -15,71 +15,75 @@
     </a>
   </div>
 
+  @if (session('success'))
+    <div class="alert alert-success small py-2 mb-4">{{ session('success') }}</div>
+  @endif
+
   <!-- Alert Notifikasi Sederhana -->
   <div class="alert alert-light border shadow-sm p-3 mb-4 small text-secondary">
     <i class="bi bi-info-circle-fill text-brand me-1"></i>
-    Bukti transfer DP Anda sedang diproses oleh admin. Setelah diverifikasi, MUA akan menjalankan layanan sesuai jadwal.
+    Unggah bukti DP agar admin dapat memverifikasi pesanan Anda. Setelah layanan selesai dilakukan MUA, silakan lakukan pelunasan.
   </div>
 
-  <!-- Kartu Pesanan 1: Siap Pelunasan -->
-  <div class="card card-custom shadow-sm p-4 mb-3">
-    <div class="d-flex justify-content-between align-items-start mb-3 border-bottom pb-3">
-      <div>
-        <span class="text-muted small">No. Pesanan: #ORD-202611-001</span>
-        <h5 class="fw-bold text-brand mb-0 mt-1">Paket 1 · Rias Standar</h5>
+  @php
+    $statusMap = [
+      'menunggu_dp' => ['label' => 'Menunggu Pembayaran DP', 'badge' => 'bg-secondary text-white'],
+      'menunggu_verifikasi_dp' => ['label' => 'Menunggu Verifikasi DP', 'badge' => 'bg-warning text-dark'],
+      'terkonfirmasi' => ['label' => 'Terkonfirmasi', 'badge' => 'bg-info text-dark'],
+      'layanan_selesai' => ['label' => 'Layanan Selesai', 'badge' => 'bg-primary text-white'],
+      'menunggu_verifikasi_pelunasan' => ['label' => 'Menunggu Verifikasi Pelunasan', 'badge' => 'bg-warning text-dark'],
+      'lunas' => ['label' => 'Selesai & Lunas', 'badge' => 'bg-success text-white'],
+      'ditolak' => ['label' => 'Pembayaran Ditolak', 'badge' => 'bg-danger text-white'],
+    ];
+  @endphp
+
+  @forelse ($pesanans ?? [] as $pesanan)
+    @php($badge = $statusMap[$pesanan->status] ?? ['label' => ucfirst($pesanan->status), 'badge' => 'bg-secondary text-white'])
+    <div class="card card-custom shadow-sm p-4 mb-3" @if ($pesanan->status === 'lunas') style="background-color: #fafafa;" @endif>
+      <div class="d-flex justify-content-between align-items-start mb-3 border-bottom pb-3">
+        <div>
+          <span class="text-muted small">No. Pesanan: {{ $pesanan->no_pesanan }}</span>
+          <h5 class="fw-bold {{ $pesanan->status === 'lunas' ? 'text-muted' : 'text-brand' }} mb-0 mt-1">
+            {{ $pesanan->paket?->nama_paket ?? 'Paket Rias' }}
+            @if ($pesanan->paket?->deskripsi)
+              · {{ $pesanan->paket->deskripsi }}
+            @endif
+          </h5>
+        </div>
+        <span class="badge {{ $badge['badge'] }} px-3 py-2 small">{{ $badge['label'] }}</span>
       </div>
-      <span class="badge bg-primary text-white px-3 py-2 small">Layanan Selesai</span>
-    </div>
 
-    <div class="row g-2 small mb-3">
-      <div class="col-sm-6 text-muted">Perias: <strong class="text-dark">MUA Sarah</strong></div>
-      <div class="col-sm-6 text-muted">Jadwal: <strong class="text-dark">20 November 2026</strong></div>
-      <div class="col-sm-6 text-muted">Total: <strong class="text-dark">Rp 750.000</strong></div>
-      <div class="col-sm-6 text-muted">DP Terbayar: <span class="text-success fw-bold">Rp 250.000 (Lunas)</span></div>
-      <div class="col-sm-12 text-muted mt-2">Sisa Pelunasan: <span class="text-danger fw-bold fs-6">Rp 500.000</span></div>
-    </div>
-
-    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
-      <a href="{{ route('pelunasan', ['id' => 1]) }}" class="btn btn-custom btn-sm px-4">
-        Bayar Pelunasan Sekarang
-      </a>
-    </div>
-  </div>
-
-  <!-- Kartu Pesanan 2: Menunggu Verifikasi DP -->
-  <div class="card card-custom shadow-sm p-4 mb-3">
-    <div class="d-flex justify-content-between align-items-start mb-3 border-bottom pb-3">
-      <div>
-        <span class="text-muted small">No. Pesanan: #ORD-202611-002</span>
-        <h5 class="fw-bold text-brand mb-0 mt-1">Paket 2 · Rias & Tata Rambut</h5>
+      <div class="row g-2 small mb-3">
+        <div class="col-sm-6 text-muted">Perias: <strong class="text-dark">{{ $pesanan->mua?->nama_mua ?? '-' }}</strong></div>
+        <div class="col-sm-6 text-muted">Jadwal: <strong class="text-dark">{{ \Carbon\Carbon::parse($pesanan->tanggal_acara)->translatedFormat('d F Y') }} ({{ $pesanan->jam_sesi }})</strong></div>
+        <div class="col-sm-6 text-muted">Total: <strong class="text-dark">Rp {{ number_format($pesanan->total_biaya, 0, ',', '.') }}</strong></div>
+        <div class="col-sm-6 text-muted">DP (30%): <strong class="text-dark">Rp {{ number_format($pesanan->nominal_dp, 0, ',', '.') }}</strong></div>
+        @if ($pesanan->status !== 'lunas')
+          <div class="col-sm-12 text-muted mt-1">Sisa Pelunasan: <span class="text-danger fw-bold fs-6">Rp {{ number_format($pesanan->sisa_pelunasan, 0, ',', '.') }}</span></div>
+        @else
+          <div class="col-sm-12 text-success fw-semibold mt-1"><i class="bi bi-check-circle me-1"></i> Seluruh pembayaran dan layanan telah tuntas.</div>
+        @endif
       </div>
-      <span class="badge bg-warning text-dark px-3 py-2 small">Menunggu Verifikasi DP</span>
-    </div>
 
-    <div class="row g-2 small mb-3">
-      <div class="col-sm-6 text-muted">Perias: <strong class="text-dark">MUA Bella</strong></div>
-      <div class="col-sm-6 text-muted">Jadwal: <strong class="text-dark">28 November 2026</strong></div>
-      <div class="col-sm-6 text-muted">DP Ditransfer: <strong class="text-dark">Rp 500.000</strong></div>
-      <div class="col-sm-6 text-muted">Status Bukti: <span class="text-secondary fw-semibold">Menunggu Cek Admin</span></div>
+      @if ($pesanan->status === 'menunggu_dp')
+        <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+          <a href="{{ route('bayar_dp', ['id' => $pesanan->id]) }}" class="btn btn-custom btn-sm px-4">
+            Bayar DP Sekarang
+          </a>
+        </div>
+      @elseif ($pesanan->status === 'layanan_selesai')
+        <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+          <a href="{{ route('pelunasan', ['id' => $pesanan->id]) }}" class="btn btn-custom btn-sm px-4">
+            Bayar Pelunasan Sekarang
+          </a>
+        </div>
+      @endif
     </div>
-  </div>
-
-  <!-- Kartu Pesanan 3: Selesai & Lunas -->
-  <div class="card card-custom shadow-sm p-4 mb-3" style="background-color: #fafafa;">
-    <div class="d-flex justify-content-between align-items-start mb-3 border-bottom pb-3">
-      <div>
-        <span class="text-muted small">No. Pesanan: #ORD-202610-098</span>
-        <h5 class="fw-bold text-muted mb-0 mt-1">Paket Komplit</h5>
-      </div>
-      <span class="badge bg-success text-white px-3 py-2 small">Selesai & Lunas</span>
+  @empty
+    <div class="card card-custom shadow-sm p-4 text-center text-muted small">
+      Belum ada pesanan. Silakan pilih paket di <a href="{{ route('beranda') }}" class="fw-semibold text-decoration-none" style="color: #633a3a;">Beranda</a> untuk mulai memesan.
     </div>
-
-    <div class="row g-2 small">
-      <div class="col-sm-6 text-muted">Perias: <span class="text-dark">MUA Cindy</span></div>
-      <div class="col-sm-6 text-muted">Tanggal: <span class="text-dark">10 Oktober 2026</span></div>
-      <div class="col-sm-12 text-success fw-semibold mt-1"><i class="bi bi-check-circle me-1"></i> Seluruh pembayaran dan layanan telah tuntas.</div>
-    </div>
-  </div>
+  @endforelse
 
 </div>
 @endsection

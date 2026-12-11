@@ -36,6 +36,7 @@ class AuthController extends Controller
         }
 
         $request->session()->put('pelanggan_id', $pelanggan->id);
+        $request->session()->put('pelanggan_nama', $pelanggan->nama_lengkap);
 
         return redirect()->route('beranda')->with('success', 'Berhasil masuk sebagai Pelanggan!');
     }
@@ -129,7 +130,7 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        $request->session()->forget(['pelanggan_id', 'admin_id', 'mua_id']);
+        $request->session()->forget(['pelanggan_id', 'pelanggan_nama', 'admin_id', 'mua_id']);
 
         return redirect()->route('beranda')->with('success', 'Anda telah keluar.');
     }

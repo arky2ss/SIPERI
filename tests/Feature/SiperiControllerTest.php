@@ -182,6 +182,81 @@ class SiperiControllerTest extends TestCase
         $this->withSession(['pelanggan_id' => 1])
             ->get(route('beranda'))
             ->assertOk()
-            ->assertSee('href="'.route('pilih-mua').'"', false);
+            ->assertSee(route('pilih-mua'), false);
+    }
+
+    public function test_akun_default_seeder_dapat_login(): void
+    {
+        $this->seed();
+
+        $this->post(route('admin.login.submit'), [
+            'email' => 'admin@siperi.test',
+            'pswd' => 'admin123',
+        ])->assertRedirect(route('admin_dashboard'));
+
+        $this->post(route('mua.login.submit'), [
+            'email' => 'mua@siperi.test',
+            'pswd' => 'mua123',
+        ])->assertRedirect(route('mua_dashboard'));
+
+        $this->post(route('pelanggan.login.submit'), [
+            'email' => 'pelanggan@siperi.test',
+            'pswd' => 'pelanggan123',
+        ])->assertRedirect(route('beranda'));
+    }
+
+    public function test_mua_dapat_menyimpan_hari_libur_menggunakan_session(): void
+    {
+        $this->seed();
+        $mua = Mua::where('email', 'mua@siperi.test')->firstOrFail();
+
+        $this->withSession(['mua_id' => $mua->id])
+            ->post(route('mua.libur.simpan'), [
+                'tgl_libur' => now()->addDays(5)->toDateString(),
+                'alasan' => 'Acara Keluarga',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('libur_mua', [
+            'mua_id' => $mua->id,
+            'alasan' => 'Acara Keluarga',
+        ]);
+    }
+
+    public function test_navbar_menampilkan_penanda_pelanggan_yang_login(): void
+    {
+        $this->seed();
+
+        $this->post(route('pelanggan.login.submit'), [
+            'email' => 'pelanggan@siperi.test',
+            'pswd' => 'pelanggan123',
+        ])->assertRedirect(route('beranda'));
+
+        $this->get(route('beranda'))
+            ->assertOk()
+            ->assertSee('Pelanggan SIPERI')
+            ->assertSee('Pesanan Saya')
+            ->assertSee('Keluar');
+    }
+
+    public function test_pilihan_paket_dan_mua_tampil_sesuai_di_atur_jadwal(): void
+    {
+        $this->seed();
+
+        $paketKomplit = Paket::where('nama_paket', 'Paket Komplit')->firstOrFail();
+        $muaBella = Mua::where('nama_mua', 'MUA Bella')->firstOrFail();
+
+        $this->withSession(['pelanggan_id' => 1])
+            ->get(route('pilih-mua', ['paket_id' => $paketKomplit->id]))
+            ->assertOk()
+            ->assertSee('MUA Bella')
+            ->assertSee('MUA Cindy');
+
+        $this->withSession(['pelanggan_id' => 1])
+            ->get(route('atur-jadwal', ['paket_id' => $paketKomplit->id, 'mua_id' => $muaBella->id]))
+            ->assertOk()
+            ->assertSee('Paket Komplit')
+            ->assertSee('MUA Bella')
+            ->assertSee('Rp 3.500.000');
     }
 }

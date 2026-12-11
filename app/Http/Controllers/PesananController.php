@@ -23,6 +23,15 @@ class PesananController extends Controller
 
     public function simpanPesanan(Request $request): RedirectResponse
     {
+        $pelangganId = $request->input('pelanggan_id') ?: $request->session()->get('pelanggan_id');
+
+        if (! $pelangganId) {
+            return redirect()->route('login_pelanggan')
+                ->withErrors(['email' => 'Silakan masuk sebagai Pelanggan terlebih dahulu untuk membuat pesanan.']);
+        }
+
+        $request->merge(['pelanggan_id' => $pelangganId]);
+
         $validated = $request->validate([
             'pelanggan_id' => 'required|exists:pelanggan,id',
             'paket_id' => 'required|exists:paket,id',

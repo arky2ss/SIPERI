@@ -24,6 +24,7 @@ class MuaController extends Controller
     public function dashboard(Request $request): View
     {
         $muaId = $request->session()->get('mua_id');
+        $mua = $muaId ? Mua::find($muaId) : null;
 
         $liburs = $muaId
             ? LiburMua::where('mua_id', $muaId)->orderBy('tanggal_libur')->get()
@@ -37,7 +38,7 @@ class MuaController extends Controller
                 ->get()
             : collect();
 
-        return view('mua.dashboard', compact('liburs', 'pesanans'));
+        return view('mua.dashboard', compact('mua', 'liburs', 'pesanans'));
     }
 
     public function simpan(Request $request): RedirectResponse
@@ -122,6 +123,16 @@ class MuaController extends Controller
 
     public function simpanLibur(Request $request): RedirectResponse
     {
+        $muaId = $request->input('mua_id') ?: $request->session()->get('mua_id');
+
+        if (! $muaId) {
+            return back()
+                ->withErrors(['mua_id' => 'Sesi MUA tidak ditemukan. Silakan masuk terlebih dahulu melalui halaman Login MUA.'])
+                ->withInput();
+        }
+
+        $request->merge(['mua_id' => $muaId]);
+
         $validated = $request->validate([
             'mua_id' => 'required|exists:mua,id',
             'tgl_libur' => 'required|date',

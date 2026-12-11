@@ -4,34 +4,45 @@
 
 @section('content')
 <div class="container py-4 py-lg-5" style="max-width: 960px;">
-  
+
   <!-- Header Admin -->
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
       <h4 class="fw-bold text-brand mb-0">Panel Admin SIPERI</h4>
       <p class="text-muted small mb-0">Verifikasi bukti pembayaran, kelola paket, MUA, dan pendapatan</p>
     </div>
-    <a href="{{ route('login_admin') }}" class="btn btn-outline-danger btn-sm">Keluar</a>
+    <form action="{{ route('logout') }}" method="POST">
+      @csrf
+      <button type="submit" class="btn btn-outline-danger btn-sm">Keluar</button>
+    </form>
   </div>
+
+  @if (session('success'))
+    <div class="alert alert-success small py-2 mb-3">{{ session('success') }}</div>
+  @endif
+
+  @if ($errors->any())
+    <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
+  @endif
 
   <!-- Statistik Sederhana -->
   <div class="row g-3 mb-4">
     <div class="col-sm-4">
       <div class="card card-custom shadow-sm p-3 text-center">
         <span class="text-muted small">Total Pesanan</span>
-        <h4 class="fw-bold text-dark my-1">24</h4>
+        <h4 class="fw-bold text-dark my-1">{{ $totalPesanan ?? 0 }}</h4>
       </div>
     </div>
     <div class="col-sm-4">
       <div class="card card-custom shadow-sm p-3 text-center">
         <span class="text-muted small">Perlu Verifikasi</span>
-        <h4 class="fw-bold text-warning my-1">2</h4>
+        <h4 class="fw-bold text-warning my-1">{{ isset($perluVerifikasi) ? $perluVerifikasi->count() : 0 }}</h4>
       </div>
     </div>
     <div class="col-sm-4">
       <div class="card card-custom shadow-sm p-3 text-center">
         <span class="text-muted small">Total Pendapatan</span>
-        <h4 class="fw-bold text-brand my-1">Rp 28.500.000</h4>
+        <h4 class="fw-bold text-brand my-1">Rp {{ number_format($totalPendapatan ?? 0, 0, ',', '.') }}</h4>
       </div>
     </div>
   </div>
@@ -40,7 +51,7 @@
   <ul class="nav nav-tabs mb-4" id="adminTab" role="tablist">
     <li class="nav-item">
       <button class="nav-link active small fw-semibold text-brand" id="verifikasi-tab" data-bs-toggle="tab" data-bs-target="#verifikasi" type="button">
-        Verifikasi Pembayaran (2)
+        Verifikasi Pembayaran ({{ isset($perluVerifikasi) ? $perluVerifikasi->count() : 0 }})
       </button>
     </li>
     <li class="nav-item">
@@ -62,7 +73,7 @@
 
   <!-- Tab Content -->
   <div class="tab-content" id="adminTabContent">
-    
+
     <!-- 1. Verifikasi -->
     <div class="tab-pane fade show active" id="verifikasi" role="tabpanel">
       <div class="card card-custom shadow-sm p-4">
@@ -76,32 +87,53 @@
                 <th>Paket</th>
                 <th>Tipe Bayar</th>
                 <th>Nominal</th>
+                <th>Bukti</th>
                 <th>Aksi</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><strong>#ORD-002</strong></td>
-                <td>Rina Melati</td>
-                <td>Paket 2 (MUA Bella)</td>
-                <td><span class="badge bg-warning text-dark">DP (30%)</span></td>
-                <td class="fw-bold">Rp 500.000</td>
-                <td>
-                  <button class="btn btn-success btn-sm py-1 px-2" style="font-size: 0.78rem;">Konfirmasi</button>
-                  <button class="btn btn-outline-danger btn-sm py-1 px-2" style="font-size: 0.78rem;">Tolak</button>
-                </td>
-              </tr>
-              <tr>
-                <td><strong>#ORD-001</strong></td>
-                <td>Anisa Putri</td>
-                <td>Paket 1 (MUA Sarah)</td>
-                <td><span class="badge bg-info text-dark">Pelunasan</span></td>
-                <td class="fw-bold">Rp 500.000</td>
-                <td>
-                  <button class="btn btn-success btn-sm py-1 px-2" style="font-size: 0.78rem;">Konfirmasi</button>
-                  <button class="btn btn-outline-danger btn-sm py-1 px-2" style="font-size: 0.78rem;">Tolak</button>
-                </td>
-              </tr>
+              @forelse ($perluVerifikasi ?? [] as $pesanan)
+                @php($isDp = $pesanan->status === 'menunggu_verifikasi_dp')
+                @php($buktiPath = $isDp ? $pesanan->bukti_dp : $pesanan->bukti_pelunasan)
+                <tr>
+                  <td><strong>{{ $pesanan->no_pesanan }}</strong></td>
+                  <td>{{ $pesanan->pelanggan?->nama_lengkap ?? '-' }}</td>
+                  <td>{{ $pesanan->paket?->nama_paket ?? '-' }} ({{ $pesanan->mua?->nama_mua ?? '-' }})</td>
+                  <td>
+                    @if ($isDp)
+                      <span class="badge bg-warning text-dark">DP (30%)</span>
+                    @else
+                      <span class="badge bg-info text-dark">Pelunasan</span>
+                    @endif
+                  </td>
+                  <td class="fw-bold">
+                    Rp {{ number_format($isDp ? $pesanan->nominal_dp : $pesanan->sisa_pelunasan, 0, ',', '.') }}
+                  </td>
+                  <td>
+                    @if ($buktiPath)
+                      <a href="{{ asset('storage/'.$buktiPath) }}" target="_blank" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;">Lihat</a>
+                    @else
+                      <span class="text-muted">-</span>
+                    @endif
+                  </td>
+                  <td>
+                    <div class="d-flex gap-1">
+                      <form action="{{ route('admin.pesanan.konfirmasi', $pesanan->id) }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn btn-success btn-sm py-1 px-2" style="font-size: 0.78rem;">Konfirmasi</button>
+                      </form>
+                      <form action="{{ route('admin.pesanan.tolak', $pesanan->id) }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2" style="font-size: 0.78rem;">Tolak</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="7" class="text-center text-muted py-3">Tidak ada pembayaran yang menunggu verifikasi.</td>
+                </tr>
+              @endforelse
             </tbody>
           </table>
         </div>
@@ -113,7 +145,7 @@
       <div class="card card-custom shadow-sm p-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h6 class="fw-bold text-brand mb-0">Daftar Paket & Harga</h6>
-          <button class="btn btn-custom btn-sm">+ Tambah Paket</button>
+          <button type="button" class="btn btn-custom btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambahPaket">+ Tambah Paket</button>
         </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle small mb-0">
@@ -126,30 +158,23 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><strong>Paket 1</strong> - Rias Pengantin Standar</td>
-                <td class="fw-bold">Rp 750.000</td>
-                <td><span class="badge bg-success">Aktif</span></td>
-                <td>
-                  <button class="btn btn-sm btn-outline-secondary py-0 px-2">Edit</button>
-                </td>
-              </tr>
-              <tr>
-                <td><strong>Paket 2</strong> - Rias & Tata Rambut</td>
-                <td class="fw-bold">Rp 1.500.000</td>
-                <td><span class="badge bg-success">Aktif</span></td>
-                <td>
-                  <button class="btn btn-sm btn-outline-secondary py-0 px-2">Edit</button>
-                </td>
-              </tr>
-              <tr>
-                <td><strong>Paket Komplit</strong> - Semua Kebutuhan Resepsi</td>
-                <td class="fw-bold">Rp 3.500.000</td>
-                <td><span class="badge bg-success">Aktif</span></td>
-                <td>
-                  <button class="btn btn-sm btn-outline-secondary py-0 px-2">Edit</button>
-                </td>
-              </tr>
+              @forelse ($pakets ?? [] as $paket)
+                <tr>
+                  <td><strong>{{ $paket->nama_paket }}</strong> - {{ $paket->deskripsi }}</td>
+                  <td class="fw-bold">Rp {{ number_format($paket->harga, 0, ',', '.') }}</td>
+                  <td>
+                    <span class="badge {{ $paket->status === 'Aktif' ? 'bg-success' : 'bg-secondary' }}">{{ $paket->status }}</span>
+                  </td>
+                  <td>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-bs-toggle="modal" data-bs-target="#modalEditPaket{{ $paket->id }}">Edit</button>
+                    <a href="{{ route('paket.hapus', $paket->id) }}" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="return confirm('Hapus paket ini?')">Hapus</a>
+                  </td>
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="4" class="text-center text-muted py-3">Belum ada data paket.</td>
+                </tr>
+              @endforelse
             </tbody>
           </table>
         </div>
@@ -161,7 +186,7 @@
       <div class="card card-custom shadow-sm p-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h6 class="fw-bold text-brand mb-0">Data Mitra MUA</h6>
-          <button class="btn btn-custom btn-sm">+ Tambah MUA</button>
+          <button type="button" class="btn btn-custom btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambahMua">+ Tambah MUA</button>
         </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle small mb-0">
@@ -171,27 +196,28 @@
                 <th>Spesialisasi</th>
                 <th>Kontak</th>
                 <th>Status</th>
+                <th>Aksi</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><strong>MUA Sarah</strong></td>
-                <td>Natural Glam & Hijab Bride</td>
-                <td>0812-9988-7766</td>
-                <td><span class="badge bg-success">Tersedia</span></td>
-              </tr>
-              <tr>
-                <td><strong>MUA Bella</strong></td>
-                <td>Adat Tradisional Jawa & Sunda</td>
-                <td>0813-1122-3344</td>
-                <td><span class="badge bg-warning text-dark">Libur</span></td>
-              </tr>
-              <tr>
-                <td><strong>MUA Cindy</strong></td>
-                <td>Western & Soft Glow</td>
-                <td>0856-7788-9900</td>
-                <td><span class="badge bg-success">Tersedia</span></td>
-              </tr>
+              @forelse ($muas ?? [] as $mua)
+                <tr>
+                  <td><strong>{{ $mua->nama_mua }}</strong></td>
+                  <td>{{ $mua->spesialisasi }}</td>
+                  <td>{{ $mua->kontak }}</td>
+                  <td>
+                    <span class="badge {{ $mua->status === 'Tersedia' ? 'bg-success' : 'bg-warning text-dark' }}">{{ $mua->status }}</span>
+                  </td>
+                  <td>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-bs-toggle="modal" data-bs-target="#modalEditMua{{ $mua->id }}">Edit</button>
+                    <a href="{{ route('mua.hapus', $mua->id) }}" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="return confirm('Hapus data MUA ini?')">Hapus</a>
+                  </td>
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-3">Belum ada data MUA.</td>
+                </tr>
+              @endforelse
             </tbody>
           </table>
         </div>
@@ -215,22 +241,20 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>10 Nov 2026</td>
-                <td>#ORD-098</td>
-                <td>Dewi Sartika</td>
-                <td>Paket Komplit</td>
-                <td class="fw-bold text-success">Rp 3.500.000</td>
-                <td><span class="badge bg-success">Lunas</span></td>
-              </tr>
-              <tr>
-                <td>05 Nov 2026</td>
-                <td>#ORD-095</td>
-                <td>Maya Kusuma</td>
-                <td>Paket 2</td>
-                <td class="fw-bold text-success">Rp 1.500.000</td>
-                <td><span class="badge bg-success">Lunas</span></td>
-              </tr>
+              @forelse ($laporans ?? [] as $laporan)
+                <tr>
+                  <td>{{ \Carbon\Carbon::parse($laporan->updated_at)->translatedFormat('d M Y') }}</td>
+                  <td>{{ $laporan->no_pesanan }}</td>
+                  <td>{{ $laporan->pelanggan?->nama_lengkap ?? '-' }}</td>
+                  <td>{{ $laporan->paket?->nama_paket ?? '-' }}</td>
+                  <td class="fw-bold text-success">Rp {{ number_format($laporan->total_biaya, 0, ',', '.') }}</td>
+                  <td><span class="badge bg-success">Lunas</span></td>
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="6" class="text-center text-muted py-3">Belum ada transaksi lunas.</td>
+                </tr>
+              @endforelse
             </tbody>
           </table>
         </div>
@@ -240,4 +264,188 @@
   </div>
 
 </div>
+
+<!-- Modal Tambah Paket -->
+<div class="modal fade" id="modalTambahPaket" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form action="{{ route('paket.simpan') }}" method="POST" class="modal-content">
+      @csrf
+      <div class="modal-header">
+        <h6 class="modal-title fw-bold text-brand">Tambah Paket Baru</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body small">
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Nama Paket</label>
+          <input type="text" name="nama_paket" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Deskripsi Singkat</label>
+          <input type="text" name="deskripsi" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Detail Layanan</label>
+          <textarea name="detail" class="form-control form-control-sm" rows="2"></textarea>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Harga (Rp)</label>
+          <input type="number" name="harga" class="form-control form-control-sm" min="1000" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Status</label>
+          <select name="status" class="form-select form-select-sm" required>
+            <option value="Aktif">Aktif</option>
+            <option value="Nonaktif">Nonaktif</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="btn btn-sm btn-custom">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Edit Paket -->
+@foreach ($pakets ?? [] as $paket)
+  <div class="modal fade" id="modalEditPaket{{ $paket->id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form action="{{ route('paket.update', $paket->id) }}" method="POST" class="modal-content">
+        @csrf
+        <div class="modal-header">
+          <h6 class="modal-title fw-bold text-brand">Edit Paket</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body small">
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Nama Paket</label>
+            <input type="text" name="nama_paket" class="form-control form-control-sm" value="{{ $paket->nama_paket }}" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Deskripsi Singkat</label>
+            <input type="text" name="deskripsi" class="form-control form-control-sm" value="{{ $paket->deskripsi }}" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Detail Layanan</label>
+            <textarea name="detail" class="form-control form-control-sm" rows="2">{{ $paket->detail }}</textarea>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Harga (Rp)</label>
+            <input type="number" name="harga" class="form-control form-control-sm" value="{{ $paket->harga }}" min="1000" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Status</label>
+            <select name="status" class="form-select form-select-sm" required>
+              <option value="Aktif" @selected($paket->status === 'Aktif')>Aktif</option>
+              <option value="Nonaktif" @selected($paket->status === 'Nonaktif')>Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-sm btn-custom">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+@endforeach
+
+<!-- Modal Tambah MUA -->
+<div class="modal fade" id="modalTambahMua" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form action="{{ route('mua.simpan') }}" method="POST" class="modal-content">
+      @csrf
+      <div class="modal-header">
+        <h6 class="modal-title fw-bold text-brand">Tambah Mitra MUA</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body small">
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Nama MUA</label>
+          <input type="text" name="nama_mua" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Email</label>
+          <input type="email" name="email" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Password</label>
+          <input type="password" name="password" class="form-control form-control-sm" minlength="6" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Spesialisasi</label>
+          <input type="text" name="spesialisasi" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Pengalaman</label>
+          <input type="text" name="pengalaman" class="form-control form-control-sm" placeholder="Contoh: 5 Tahun" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Kontak</label>
+          <input type="text" name="kontak" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Status</label>
+          <select name="status" class="form-select form-select-sm" required>
+            <option value="Tersedia">Tersedia</option>
+            <option value="Libur">Libur</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="btn btn-sm btn-custom">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Edit MUA -->
+@foreach ($muas ?? [] as $mua)
+  <div class="modal fade" id="modalEditMua{{ $mua->id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form action="{{ route('mua.update', $mua->id) }}" method="POST" class="modal-content">
+        @csrf
+        <div class="modal-header">
+          <h6 class="modal-title fw-bold text-brand">Edit Mitra MUA</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body small">
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Nama MUA</label>
+            <input type="text" name="nama_mua" class="form-control form-control-sm" value="{{ $mua->nama_mua }}" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email" name="email" class="form-control form-control-sm" value="{{ $mua->email }}" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Spesialisasi</label>
+            <input type="text" name="spesialisasi" class="form-control form-control-sm" value="{{ $mua->spesialisasi }}" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Pengalaman</label>
+            <input type="text" name="pengalaman" class="form-control form-control-sm" value="{{ $mua->pengalaman }}" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Kontak</label>
+            <input type="text" name="kontak" class="form-control form-control-sm" value="{{ $mua->kontak }}" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Status</label>
+            <select name="status" class="form-select form-select-sm" required>
+              <option value="Tersedia" @selected($mua->status === 'Tersedia')>Tersedia</option>
+              <option value="Libur" @selected($mua->status === 'Libur')>Libur</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-sm btn-custom">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+@endforeach
 @endsection

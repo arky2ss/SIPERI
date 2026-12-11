@@ -11,27 +11,37 @@
       <p class="text-muted small mb-0">Langkah 4: Transfer DP dan unggah bukti pembayaran Anda</p>
     </div>
 
+    @if (session('success'))
+      <div class="alert alert-success small py-2 mb-3">{{ session('success') }}</div>
+    @endif
+
+    @if ($errors->any())
+      <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
+    @endif
+
     <!-- Ringkasan Pesanan Singkat -->
     <div class="p-3 mb-4 rounded-2" style="background-color: #ede8dc; border: 1px solid #e0d8c8;">
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">Paket:</span>
-        <strong class="text-dark">Paket 1 · Rias Standar</strong>
+        <strong class="text-dark">{{ $pesanan ? $pesanan->paket->nama_paket.' · '.$pesanan->paket->deskripsi : 'Paket 1 · Rias Standar' }}</strong>
       </div>
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">MUA:</span>
-        <strong class="text-dark">MUA Sarah</strong>
+        <strong class="text-dark">{{ $pesanan?->mua?->nama_mua ?? 'MUA Sarah' }}</strong>
       </div>
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">Jadwal Acara:</span>
-        <strong class="text-dark">20 November 2026 (13.00 - 15.00 WIB)</strong>
+        <strong class="text-dark">
+          {{ $pesanan ? \Carbon\Carbon::parse($pesanan->tanggal_acara)->translatedFormat('d F Y').' ('.$pesanan->jam_sesi.')' : '20 November 2026 (13.00 - 15.00 WIB)' }}
+        </strong>
       </div>
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">Total Biaya:</span>
-        <strong class="text-dark">Rp 750.000</strong>
+        <strong class="text-dark">Rp {{ number_format($pesanan?->total_biaya ?? 750000, 0, ',', '.') }}</strong>
       </div>
       <div class="d-flex justify-content-between small pt-2 border-top mt-2">
         <span class="fw-bold text-brand">Wajib Bayar DP (30%):</span>
-        <span class="fw-bold text-brand fs-5">Rp 250.000</span>
+        <span class="fw-bold text-brand fs-5">Rp {{ number_format($pesanan?->nominal_dp ?? 225000, 0, ',', '.') }}</span>
       </div>
     </div>
 
@@ -48,19 +58,24 @@
     </div>
 
     <!-- Formulir Unggah Bukti Transfer -->
-    <form action="{{ route('pesanan_saya') }}" method="GET">
+    <form action="{{ $pesanan ? route('pesanan.simpan_dp', $pesanan->id) : route('pesanan_saya') }}"
+      method="{{ $pesanan ? 'POST' : 'GET' }}"
+      enctype="multipart/form-data">
+      @if ($pesanan)
+        @csrf
+      @endif
       <div class="mb-3">
         <label for="bank_pengirim" class="form-label small fw-semibold">Bank Pengirim / Atas Nama:</label>
-        <input type="text" class="form-control" id="bank_pengirim" placeholder="Contoh: BCA / Rina Melati" required>
+        <input type="text" class="form-control" id="bank_pengirim" name="bank_pengirim" value="{{ old('bank_pengirim') }}" placeholder="Contoh: BCA / Rina Melati" required>
       </div>
 
       <div class="mb-3">
         <label for="bukti_dp" class="form-label small fw-semibold">Unggah Foto Bukti Transfer DP:</label>
-        <input type="file" class="form-control" id="bukti_dp" accept="image/*" required>
-        <div class="form-text small">Format file: JPG, PNG, atau PDF (maksimal 2MB).</div>
+        <input type="file" class="form-control" id="bukti_dp" name="bukti_dp" accept="image/*" required>
+        <div class="form-text small">Format file: JPG atau PNG (maksimal 2MB).</div>
       </div>
 
-      <button type="submit" class="btn btn-custom w-100 py-2 fw-semibold mt-3">
+      <button type="submit" class="btn btn-custom w-100 py-2 fw-semibold mt-3" @if (! $pesanan) disabled @endif>
         Kirim Bukti Pembayaran DP
       </button>
 

@@ -11,27 +11,37 @@
       <p class="text-muted small mb-0">Langkah 6: Unggah bukti pelunasan setelah layanan selesai dilakukan</p>
     </div>
 
+    @if (session('success'))
+      <div class="alert alert-success small py-2 mb-3">{{ session('success') }}</div>
+    @endif
+
+    @if ($errors->any())
+      <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
+    @endif
+
     <!-- Ringkasan Rincian Sisa Pembayaran -->
     <div class="p-3 mb-4 rounded-2" style="background-color: #ede8dc; border: 1px solid #e0d8c8;">
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">No. Pesanan:</span>
-        <strong class="text-dark">#ORD-202611-001</strong>
+        <strong class="text-dark">{{ $pesanan?->no_pesanan ?? '#ORD-202611-001' }}</strong>
       </div>
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">Layanan:</span>
-        <strong class="text-dark">Paket 1 (MUA Sarah)</strong>
+        <strong class="text-dark">
+          {{ $pesanan ? ($pesanan->paket?->nama_paket ?? 'Paket').' ('.($pesanan->mua?->nama_mua ?? '-').')' : 'Paket 1 (MUA Sarah)' }}
+        </strong>
       </div>
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">Total Biaya Layanan:</span>
-        <span class="text-dark">Rp 750.000</span>
+        <span class="text-dark">Rp {{ number_format($pesanan?->total_biaya ?? 750000, 0, ',', '.') }}</span>
       </div>
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">DP Sudah Dibayar:</span>
-        <span class="text-success fw-semibold">- Rp 250.000</span>
+        <span class="text-success fw-semibold">- Rp {{ number_format($pesanan?->nominal_dp ?? 225000, 0, ',', '.') }}</span>
       </div>
       <div class="d-flex justify-content-between small pt-2 border-top mt-2">
         <span class="fw-bold text-brand">Sisa Pelunasan:</span>
-        <span class="fw-bold text-brand fs-5">Rp 500.000</span>
+        <span class="fw-bold text-brand fs-5">Rp {{ number_format($pesanan?->sisa_pelunasan ?? 525000, 0, ',', '.') }}</span>
       </div>
     </div>
 
@@ -42,19 +52,24 @@
     </div>
 
     <!-- Form Upload Bukti Pelunasan -->
-    <form action="{{ route('pesanan_saya') }}" method="GET">
+    <form action="{{ $pesanan ? route('pesanan.simpan_pelunasan', $pesanan->id) : route('pesanan_saya') }}"
+      method="{{ $pesanan ? 'POST' : 'GET' }}"
+      enctype="multipart/form-data">
+      @if ($pesanan)
+        @csrf
+      @endif
       <div class="mb-3">
         <label for="bank_pengirim" class="form-label small fw-semibold">Bank Pengirim / Atas Nama:</label>
-        <input type="text" class="form-control" id="bank_pengirim" placeholder="Contoh: BCA / Rina Melati" required>
+        <input type="text" class="form-control" id="bank_pengirim" name="bank_pengirim" value="{{ old('bank_pengirim') }}" placeholder="Contoh: BCA / Rina Melati" required>
       </div>
 
       <div class="mb-3">
         <label for="bukti_pelunasan" class="form-label small fw-semibold">Unggah Bukti Pelunasan:</label>
-        <input type="file" class="form-control" id="bukti_pelunasan" accept="image/*" required>
+        <input type="file" class="form-control" id="bukti_pelunasan" name="bukti_pelunasan" accept="image/*" required>
         <div class="form-text small">Unggah struk atau bukti transfer sisa pembayaran.</div>
       </div>
 
-      <button type="submit" class="btn btn-custom w-100 py-2 fw-semibold mt-3">
+      <button type="submit" class="btn btn-custom w-100 py-2 fw-semibold mt-3" @if (! $pesanan) disabled @endif>
         Kirim Bukti Pelunasan
       </button>
 
