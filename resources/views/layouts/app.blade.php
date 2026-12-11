@@ -1,13 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>@yield('title', 'SIPERI - Sistem Pemesanan Paket Rias dan Resepsi')</title>
 
-  <!-- Bootstrap 5 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
   <style>
@@ -73,15 +71,12 @@
 </head>
 <body>
 
-  <!-- Navbar Global -->
   @include('layouts.navbar')
 
-  <!-- Konten Utama -->
   <main class="main-content">
     @yield('content')
   </main>
 
-  <!-- Footer Sederhana -->
   <footer class="py-4 mt-auto border-top text-center text-muted small" style="border-color: #e5e7eb !important;">
     <div class="container">
       <div class="row align-items-center gy-2">
@@ -92,7 +87,7 @@
           <a href="{{ route('login_mua') }}" class="text-decoration-none text-secondary me-2 hover-opacity">
             <i class="bi bi-brush me-1"></i>Portal MUA
           </a>
-          <span class="text-muted me-2">·</span>
+          <span class="text-muted me-2">Â·</span>
           <a href="{{ route('login_admin') }}" class="text-decoration-none text-secondary hover-opacity">
             <i class="bi bi-shield-lock me-1"></i>Portal Admin
           </a>
@@ -101,7 +96,6 @@
     </div>
   </footer>
 
-  <!-- Bootstrap 5 JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   @stack('scripts')
 </body>

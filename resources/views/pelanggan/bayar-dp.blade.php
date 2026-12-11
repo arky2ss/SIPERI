@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Pembayaran DP - SIPERI')
 
@@ -19,11 +19,10 @@
       <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
     @endif
 
-    <!-- Ringkasan Pesanan Singkat -->
     <div class="p-3 mb-4 rounded-2" style="background-color: #ede8dc; border: 1px solid #e0d8c8;">
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">Paket:</span>
-        <strong class="text-dark">{{ $pesanan ? $pesanan->paket->nama_paket.' · '.$pesanan->paket->deskripsi : 'Paket 1 · Rias Standar' }}</strong>
+        <strong class="text-dark">{{ $pesanan ? $pesanan->paket->nama_paket.' Â· '.$pesanan->paket->deskripsi : 'Paket 1 Â· Rias Standar' }}</strong>
       </div>
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">MUA:</span>
@@ -45,7 +44,6 @@
       </div>
     </div>
 
-    <!-- Info Rekening Pembayaran -->
     <div class="card p-3 mb-4 bg-light border-0">
       <div class="small fw-semibold text-secondary mb-1">Tujuan Transfer Bank:</div>
       <div class="d-flex justify-content-between align-items-center">
@@ -57,7 +55,6 @@
       </div>
     </div>
 
-    <!-- Formulir Unggah Bukti Transfer -->
     <form action="{{ $pesanan ? route('pesanan.simpan_dp', $pesanan->id) : route('pesanan_saya') }}"
       method="{{ $pesanan ? 'POST' : 'GET' }}"
       enctype="multipart/form-data">

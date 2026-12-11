@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Pelunasan Pembayaran - SIPERI')
 
@@ -19,7 +19,6 @@
       <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
     @endif
 
-    <!-- Ringkasan Rincian Sisa Pembayaran -->
     <div class="p-3 mb-4 rounded-2" style="background-color: #ede8dc; border: 1px solid #e0d8c8;">
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">No. Pesanan:</span>
@@ -45,13 +44,11 @@
       </div>
     </div>
 
-    <!-- Info Rekening -->
     <div class="card p-3 mb-4 bg-light border-0 small">
       <div class="text-secondary mb-1">Transfer Pelunasan ke Rekening:</div>
       <strong>BCA: 123-456-7890 (a.n. SIPERI Wedding Organizer)</strong>
     </div>
 
-    <!-- Form Upload Bukti Pelunasan -->
     <form action="{{ $pesanan ? route('pesanan.simpan_pelunasan', $pesanan->id) : route('pesanan_saya') }}"
       method="{{ $pesanan ? 'POST' : 'GET' }}"
       enctype="multipart/form-data">

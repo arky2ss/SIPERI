@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Pesanan Saya - SIPERI')
 
@@ -19,7 +19,6 @@
     <div class="alert alert-success small py-2 mb-4">{{ session('success') }}</div>
   @endif
 
-  <!-- Alert Notifikasi Sederhana -->
   <div class="alert alert-light border shadow-sm p-3 mb-4 small text-secondary">
     <i class="bi bi-info-circle-fill text-brand me-1"></i>
     Unggah bukti DP agar admin dapat memverifikasi pesanan Anda. Setelah layanan selesai dilakukan MUA, silakan lakukan pelunasan.
@@ -46,7 +45,7 @@
           <h5 class="fw-bold {{ $pesanan->status === 'lunas' ? 'text-muted' : 'text-brand' }} mb-0 mt-1">
             {{ $pesanan->paket?->nama_paket ?? 'Paket Rias' }}
             @if ($pesanan->paket?->deskripsi)
-              · {{ $pesanan->paket->deskripsi }}
+              Â· {{ $pesanan->paket->deskripsi }}
             @endif
           </h5>
         </div>

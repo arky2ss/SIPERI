@@ -1,16 +1,14 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Pilih MUA - SIPERI')
 
 @section('content')
 <div class="container py-5">
-  <!-- Judul Halaman Sederhana -->
   <div class="text-center mb-5">
     <h3 class="fw-bold text-brand mb-1">Pilih MUA</h3>
     <p class="text-muted small">Langkah 2: Pilih Make Up Artist favorit untuk acara Anda</p>
   </div>
 
-  <!-- Daftar Kartu MUA -->
   <div class="row g-4 justify-content-center" style="max-width: 960px; margin: 0 auto;">
     @if (isset($muas) && $muas->isNotEmpty())
       @foreach ($muas as $mua)
@@ -31,7 +29,6 @@
         </div>
       @endforeach
     @else
-      <!-- MUA 1 -->
       <div class="col-md-4">
         <div class="card card-custom shadow-sm p-4 text-center h-100 d-flex flex-column justify-content-between">
           <div>
@@ -48,7 +45,6 @@
         </div>
       </div>
 
-      <!-- MUA 2 -->
       <div class="col-md-4">
         <div class="card card-custom shadow-sm p-4 text-center h-100 d-flex flex-column justify-content-between">
           <div>
@@ -65,7 +61,6 @@
         </div>
       </div>
 
-      <!-- MUA 3 -->
       <div class="col-md-4">
         <div class="card card-custom shadow-sm p-4 text-center h-100 d-flex flex-column justify-content-between">
           <div>
@@ -84,7 +79,6 @@
     @endif
   </div>
 
-  <!-- Tombol Kembali Sederhana -->
   <div class="text-center mt-5">
     <a href="{{ route('beranda') }}" class="small text-decoration-none fw-semibold" style="color: #633a3a;">
       <i class="bi bi-arrow-left"></i> Kembali ke Pilihan Paket

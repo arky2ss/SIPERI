@@ -1,11 +1,10 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Dashboard Admin - SIPERI')
 
 @section('content')
 <div class="container py-4 py-lg-5" style="max-width: 960px;">
 
-  <!-- Header Admin -->
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
       <h4 class="fw-bold text-brand mb-0">Panel Admin SIPERI</h4>
@@ -25,7 +24,6 @@
     <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
   @endif
 
-  <!-- Statistik Sederhana -->
   <div class="row g-3 mb-4">
     <div class="col-sm-4">
       <div class="card card-custom shadow-sm p-3 text-center">
@@ -47,7 +45,6 @@
     </div>
   </div>
 
-  <!-- Nav Tabs Sederhana -->
   <ul class="nav nav-tabs mb-4" id="adminTab" role="tablist">
     <li class="nav-item">
       <button class="nav-link active small fw-semibold text-brand" id="verifikasi-tab" data-bs-toggle="tab" data-bs-target="#verifikasi" type="button">
@@ -71,10 +68,8 @@
     </li>
   </ul>
 
-  <!-- Tab Content -->
   <div class="tab-content" id="adminTabContent">
 
-    <!-- 1. Verifikasi -->
     <div class="tab-pane fade show active" id="verifikasi" role="tabpanel">
       <div class="card card-custom shadow-sm p-4">
         <h6 class="fw-bold text-brand mb-3">Daftar Bukti Pembayaran Menunggu Konfirmasi</h6>
@@ -140,7 +135,6 @@
       </div>
     </div>
 
-    <!-- 2. Paket -->
     <div class="tab-pane fade" id="paket" role="tabpanel">
       <div class="card card-custom shadow-sm p-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -181,7 +175,6 @@
       </div>
     </div>
 
-    <!-- 3. MUA -->
     <div class="tab-pane fade" id="mua" role="tabpanel">
       <div class="card card-custom shadow-sm p-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -224,7 +217,6 @@
       </div>
     </div>
 
-    <!-- 4. Laporan -->
     <div class="tab-pane fade" id="laporan" role="tabpanel">
       <div class="card card-custom shadow-sm p-4">
         <h6 class="fw-bold text-brand mb-3">Laporan Transaksi Pendapatan</h6>
@@ -265,7 +257,6 @@
 
 </div>
 
-<!-- Modal Tambah Paket -->
 <div class="modal fade" id="modalTambahPaket" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <form action="{{ route('paket.simpan') }}" method="POST" class="modal-content">
@@ -307,7 +298,6 @@
   </div>
 </div>
 
-<!-- Modal Edit Paket -->
 @foreach ($pakets ?? [] as $paket)
   <div class="modal fade" id="modalEditPaket{{ $paket->id }}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
@@ -351,7 +341,6 @@
   </div>
 @endforeach
 
-<!-- Modal Tambah MUA -->
 <div class="modal fade" id="modalTambahMua" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <form action="{{ route('mua.simpan') }}" method="POST" class="modal-content">
@@ -401,7 +390,6 @@
   </div>
 </div>
 
-<!-- Modal Edit MUA -->
 @foreach ($muas ?? [] as $mua)
   <div class="modal fade" id="modalEditMua{{ $mua->id }}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">

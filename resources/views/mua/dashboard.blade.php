@@ -1,11 +1,10 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Dashboard MUA - SIPERI')
 
 @section('content')
 <div class="container py-4 py-lg-5" style="max-width: 960px;">
   
-  <!-- Header MUA Sederhana -->
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
       <h4 class="fw-bold text-brand mb-0">Jadwal & Tugas {{ $mua?->nama_mua ?? 'MUA' }}</h4>
@@ -32,7 +31,6 @@
   @endif
 
   <div class="row g-4">
-    <!-- Kolom Kiri: Atur Hari Libur -->
     <div class="col-md-5">
       <div class="card card-custom shadow-sm p-4">
         <h6 class="fw-bold text-brand mb-1">
@@ -75,7 +73,6 @@
       </div>
     </div>
 
-    <!-- Kolom Kanan: Jadwal Pesanan Masuk -->
     <div class="col-md-7">
       <div class="card card-custom shadow-sm p-4">
         <h6 class="fw-bold text-brand mb-1">

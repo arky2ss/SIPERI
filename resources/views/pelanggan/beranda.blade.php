@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Beranda - SIPERI')
 
@@ -9,13 +9,11 @@
     <div class="alert alert-success small py-2 mb-4">{{ session('success') }}</div>
   @endif
 
-  <!-- Header Sederhana -->
     <div class="text-center mb-5">
       <h2 class="fw-bold text-brand mb-1">Pilihan Paket Rias</h2>
       <p class="text-muted small mb-0">Pilih paket yang sesuai dengan kebutuhan acara pernikahan Anda</p>
     </div>
 
-    <!-- 3 Kartu Paket (Sesuai Tampilan Bersih) -->
     <div id="paket" class="row g-4 justify-content-center">
 
       @if (isset($pakets) && $pakets->isNotEmpty())
@@ -40,7 +38,6 @@
           </div>
         @endforeach
       @else
-        <!-- Paket 1 -->
         <div class="col-md-4">
           <div class="card card-custom shadow-sm p-4 h-100 text-center d-flex flex-column justify-content-between">
             <div>
@@ -60,7 +57,6 @@
           </div>
         </div>
 
-        <!-- Paket 2 -->
         <div class="col-md-4">
           <div class="card card-custom shadow-sm p-4 h-100 text-center d-flex flex-column justify-content-between">
             <div>
@@ -80,7 +76,6 @@
           </div>
         </div>
 
-        <!-- Paket Komplit -->
         <div class="col-md-4">
           <div class="card card-custom shadow-sm p-4 h-100 text-center d-flex flex-column justify-content-between">
             <div>
