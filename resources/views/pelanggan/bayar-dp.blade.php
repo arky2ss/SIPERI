@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Pembayaran DP - SIPERI')
 
@@ -15,6 +15,12 @@
       <div class="alert alert-success small py-2 mb-3">{{ session('success') }}</div>
     @endif
 
+    @if (! $pesanan)
+      <div class="alert alert-warning small py-2 mb-3">
+        Belum ada pesanan yang menunggu pembayaran DP. Silakan buat pesanan di <a href="{{ route('beranda') }}" class="fw-semibold text-decoration-none" style="color: #633a3a;">Beranda</a> atau buka dari <a href="{{ route('pesanan_saya') }}" class="fw-semibold text-decoration-none" style="color: #633a3a;">Pesanan Saya</a>.
+      </div>
+    @endif
+
     @if ($errors->any())
       <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
     @endif
@@ -22,7 +28,7 @@
     <div class="p-3 mb-4 rounded-2" style="background-color: #ede8dc; border: 1px solid #e0d8c8;">
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">Paket:</span>
-        <strong class="text-dark">{{ $pesanan ? $pesanan->paket->nama_paket.' Â· '.$pesanan->paket->deskripsi : 'Paket 1 Â· Rias Standar' }}</strong>
+        <strong class="text-dark">{{ $pesanan ? $pesanan->paket->nama_paket.' · '.$pesanan->paket->deskripsi : 'Paket 1 · Rias Standar' }}</strong>
       </div>
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">MUA:</span>

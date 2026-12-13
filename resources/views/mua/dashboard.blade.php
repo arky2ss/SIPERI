@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Dashboard MUA - SIPERI')
 
@@ -32,6 +32,68 @@
 
   <div class="row g-4">
     <div class="col-md-5">
+      <div class="card card-custom shadow-sm p-4 mb-4">
+        <h6 class="fw-bold text-brand mb-1">
+          <i class="bi bi-person-badge me-1"></i> Foto & Portofolio MUA
+        </h6>
+        <p class="text-muted small mb-3">Unggah foto profil dan catatan portofolio agar tampil di pilihan pelanggan.</p>
+
+        @if (($mua ?? null) && $mua->foto)
+          <div class="text-center mb-3">
+            <img src="{{ asset('storage/'.$mua->foto) }}" alt="{{ $mua->nama_mua }}"
+              class="rounded-circle border" style="width: 80px; height: 80px; object-fit: cover;">
+          </div>
+        @endif
+
+        <form action="{{ route('mua.profil.update') }}" method="POST" enctype="multipart/form-data">
+          @csrf
+          <div class="mb-3">
+            <label for="foto_mua" class="form-label small fw-semibold">Foto Profil MUA:</label>
+            <input type="file" class="form-control form-control-sm" id="foto_mua" name="foto" accept="image/*">
+          </div>
+          <div class="mb-3">
+            <label for="portofolio_mua" class="form-label small fw-semibold">Portofolio / Riwayat Keahlian:</label>
+            <textarea class="form-control form-control-sm" id="portofolio_mua" name="portofolio" rows="2" placeholder="Contoh: Berpengalaman rias pengantin adat & modern, 50+ acara">{{ old('portofolio', $mua?->portofolio ?? '') }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-outline-custom btn-sm w-100 py-2">
+            Simpan Foto & Portofolio
+          </button>
+        </form>
+
+        <hr class="my-3 text-muted">
+
+        <span class="fw-bold small text-brand d-block mb-2">Upload Foto Pelanggan yang Pernah Dirias:</span>
+        <form action="{{ route('mua.portofolio.simpan') }}" method="POST" enctype="multipart/form-data">
+          @csrf
+          <div class="mb-2">
+            <input type="file" class="form-control form-control-sm" name="foto" accept="image/*" required>
+          </div>
+          <div class="mb-2">
+            <input type="text" class="form-control form-control-sm" name="keterangan" placeholder="Keterangan (misal: Rias Akad - Anisa)">
+          </div>
+          <button type="submit" class="btn btn-custom btn-sm w-100 py-2">
+            Upload Foto Portofolio
+          </button>
+        </form>
+
+        @if (($portofolios ?? collect())->isNotEmpty())
+          <div class="row g-2 mt-3">
+            @foreach ($portofolios as $item)
+              <div class="col-6">
+                <div class="border rounded p-1 bg-light text-center">
+                  <img src="{{ asset('storage/'.$item->foto) }}" alt="{{ $item->keterangan ?? 'Portofolio' }}"
+                    class="rounded w-100 mb-1" style="height: 85px; object-fit: cover;">
+                  @if ($item->keterangan)
+                    <div class="text-muted text-truncate px-1 mb-1" style="font-size: 0.72rem;">{{ $item->keterangan }}</div>
+                  @endif
+                  <a href="{{ route('mua.portofolio.hapus', $item->id) }}" class="btn btn-sm btn-outline-danger py-0 px-2 w-100" style="font-size: 0.72rem;">Hapus</a>
+                </div>
+              </div>
+            @endforeach
+          </div>
+        @endif
+      </div>
+
       <div class="card card-custom shadow-sm p-4">
         <h6 class="fw-bold text-brand mb-1">
           <i class="bi bi-calendar-x me-1"></i> Atur Hari Libur

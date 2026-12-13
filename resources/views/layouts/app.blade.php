@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
@@ -85,7 +85,7 @@
           <a href="{{ route('login_mua') }}" class="text-decoration-none text-secondary me-2 hover-opacity">
             <i class="bi bi-brush me-1"></i>Portal MUA
           </a>
-          <span class="text-muted me-2">Â·</span>
+          <span class="text-muted me-2">·</span>
           <a href="{{ route('login_admin') }}" class="text-decoration-none text-secondary hover-opacity">
             <i class="bi bi-shield-lock me-1"></i>Portal Admin
           </a>

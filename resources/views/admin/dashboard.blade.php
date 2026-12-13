@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Dashboard Admin - SIPERI')
 
@@ -66,6 +66,11 @@
         Laporan Pendapatan
       </button>
     </li>
+    <li class="nav-item">
+      <button class="nav-link small fw-semibold text-secondary" id="galeri-tab" data-bs-toggle="tab" data-bs-target="#galeri" type="button">
+        Galeri Beranda
+      </button>
+    </li>
   </ul>
 
   <div class="tab-content" id="adminTabContent">
@@ -117,10 +122,7 @@
                         @csrf
                         <button type="submit" class="btn btn-success btn-sm py-1 px-2" style="font-size: 0.78rem;">Konfirmasi</button>
                       </form>
-                      <form action="{{ route('admin.pesanan.tolak', $pesanan->id) }}" method="POST">
-                        @csrf
-                        <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2" style="font-size: 0.78rem;">Tolak</button>
-                      </form>
+                      <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2" style="font-size: 0.78rem;" data-bs-toggle="modal" data-bs-target="#modalTolak{{ $pesanan->id }}">Tolak</button>
                     </div>
                   </td>
                 </tr>
@@ -253,6 +255,47 @@
       </div>
     </div>
 
+    <div class="tab-pane fade" id="galeri" role="tabpanel">
+      <div class="card card-custom shadow-sm p-4">
+        <h6 class="fw-bold text-brand mb-1">Upload Foto Hasil Rias untuk Halaman Beranda</h6>
+        <p class="text-muted small mb-3">Foto yang diunggah di sini akan tampil di bawah sambutan "Selamat Datang di Website SIPERI".</p>
+
+        <form action="{{ route('admin.galeri.simpan') }}" method="POST" enctype="multipart/form-data" class="row g-2 align-items-end mb-4">
+          @csrf
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold">Pilih Foto Hasil Rias</label>
+            <input type="file" name="foto" class="form-control form-control-sm" accept="image/*" required>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold">Keterangan (Opsional)</label>
+            <input type="text" name="keterangan" class="form-control form-control-sm" placeholder="Contoh: Rias Pengantin Adat Sunda">
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-custom btn-sm w-100">Upload</button>
+          </div>
+        </form>
+
+        <div class="row g-3">
+          @forelse ($galeris ?? [] as $galeri)
+            <div class="col-6 col-md-3">
+              <div class="border rounded p-2 bg-light text-center h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <img src="{{ asset('storage/'.$galeri->foto) }}" alt="{{ $galeri->keterangan ?? 'Galeri SIPERI' }}"
+                    class="rounded w-100 mb-2" style="height: 120px; object-fit: cover;">
+                  @if ($galeri->keterangan)
+                    <div class="small text-secondary mb-2">{{ $galeri->keterangan }}</div>
+                  @endif
+                </div>
+                <a href="{{ route('admin.galeri.hapus', $galeri->id) }}" class="btn btn-sm btn-outline-danger py-0 px-2 w-100" onclick="return confirm('Hapus foto ini dari beranda?')">Hapus</a>
+              </div>
+            </div>
+          @empty
+            <div class="col-12 text-center text-muted small py-3">Belum ada foto galeri yang diunggah.</div>
+          @endforelse
+        </div>
+      </div>
+    </div>
+
   </div>
 
 </div>
@@ -343,13 +386,17 @@
 
 <div class="modal fade" id="modalTambahMua" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
-    <form action="{{ route('mua.simpan') }}" method="POST" class="modal-content">
+    <form action="{{ route('mua.simpan') }}" method="POST" enctype="multipart/form-data" class="modal-content">
       @csrf
       <div class="modal-header">
         <h6 class="modal-title fw-bold text-brand">Tambah Mitra MUA</h6>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body small">
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Foto MUA (Opsional)</label>
+          <input type="file" name="foto" class="form-control form-control-sm" accept="image/*">
+        </div>
         <div class="mb-2">
           <label class="form-label fw-semibold">Nama MUA</label>
           <input type="text" name="nama_mua" class="form-control form-control-sm" required>
@@ -393,13 +440,17 @@
 @foreach ($muas ?? [] as $mua)
   <div class="modal fade" id="modalEditMua{{ $mua->id }}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-      <form action="{{ route('mua.update', $mua->id) }}" method="POST" class="modal-content">
+      <form action="{{ route('mua.update', $mua->id) }}" method="POST" enctype="multipart/form-data" class="modal-content">
         @csrf
         <div class="modal-header">
           <h6 class="modal-title fw-bold text-brand">Edit Mitra MUA</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body small">
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Foto MUA (Opsional)</label>
+            <input type="file" name="foto" class="form-control form-control-sm" accept="image/*">
+          </div>
           <div class="mb-2">
             <label class="form-label fw-semibold">Nama MUA</label>
             <input type="text" name="nama_mua" class="form-control form-control-sm" value="{{ $mua->nama_mua }}" required>
@@ -431,6 +482,30 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
           <button type="submit" class="btn btn-sm btn-custom">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+@endforeach
+
+@foreach ($perluVerifikasi ?? [] as $pesanan)
+  <div class="modal fade" id="modalTolak{{ $pesanan->id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form action="{{ route('admin.pesanan.tolak', $pesanan->id) }}" method="POST" class="modal-content">
+        @csrf
+        <div class="modal-header">
+          <h6 class="modal-title fw-bold text-danger">Tolak Pembayaran ({{ $pesanan->no_pesanan }})</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body small">
+          <div class="mb-2">
+            <label for="alasan_penolakan_{{ $pesanan->id }}" class="form-label fw-semibold">Alasan Penolakan:</label>
+            <textarea id="alasan_penolakan_{{ $pesanan->id }}" name="alasan_penolakan" class="form-control form-control-sm" rows="3" placeholder="Contoh: Bukti transfer buram atau nominal tidak sesuai" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-sm btn-danger">Kirim Penolakan</button>
         </div>
       </form>
     </div>

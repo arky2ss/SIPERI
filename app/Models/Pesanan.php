@@ -26,6 +26,7 @@ class Pesanan extends Model
         'bank_pengirim_pelunasan',
         'bukti_pelunasan',
         'status',
+        'alasan_penolakan',
     ];
 
     /**

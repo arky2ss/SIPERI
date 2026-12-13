@@ -71,12 +71,19 @@ Route::post('/admin/mua', [MuaController::class, 'simpan'])->name('mua.simpan');
 Route::post('/admin/mua/{id}/update', [MuaController::class, 'update'])->name('mua.update');
 Route::get('/admin/mua/{id}/hapus', [MuaController::class, 'hapus'])->name('mua.hapus');
 
+// Kelola Galeri Beranda (Admin)
+Route::post('/admin/galeri', [AdminController::class, 'simpanGaleri'])->name('admin.galeri.simpan');
+Route::get('/admin/galeri/{id}/hapus', [AdminController::class, 'hapusGaleri'])->name('admin.galeri.hapus');
+
 /*
 |--------------------------------------------------------------------------
 | Alur MUA
 |--------------------------------------------------------------------------
 */
 Route::get('/mua/dashboard', [MuaController::class, 'dashboard'])->name('mua_dashboard');
+Route::post('/mua/profil', [MuaController::class, 'updateProfil'])->name('mua.profil.update');
+Route::post('/mua/portofolio', [MuaController::class, 'simpanPortofolio'])->name('mua.portofolio.simpan');
+Route::get('/mua/portofolio/{id}/hapus', [MuaController::class, 'hapusPortofolio'])->name('mua.portofolio.hapus');
 Route::post('/mua/libur', [MuaController::class, 'simpanLibur'])->name('mua.libur.simpan');
 Route::get('/mua/libur/{id}/hapus', [MuaController::class, 'hapusLibur'])->name('mua.libur.hapus');
 Route::post('/mua/pesanan/{id}/selesai', [MuaController::class, 'selesaiLayanan'])->name('mua.pesanan.selesai');

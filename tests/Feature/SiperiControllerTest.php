@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Galeri;
 use App\Models\LiburMua;
 use App\Models\Mua;
 use App\Models\Paket;
 use App\Models\Pelanggan;
 use App\Models\Pesanan;
+use App\Models\PortofolioMua;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -258,5 +260,202 @@ class SiperiControllerTest extends TestCase
             ->assertSee('Paket Komplit')
             ->assertSee('MUA Bella')
             ->assertSee('Rp 3.500.000');
+    }
+
+    public function test_pelanggan_tidak_dapat_memesan_pada_tanggal_libur_mua(): void
+    {
+        $this->seed();
+
+        $pelanggan = Pelanggan::firstOrFail();
+        $paket = Paket::firstOrFail();
+        $mua = Mua::firstOrFail();
+        $tanggalLibur = now()->addDays(7)->toDateString();
+
+        LiburMua::create([
+            'mua_id' => $mua->id,
+            'tanggal_libur' => $tanggalLibur,
+            'alasan' => 'Cuti',
+        ]);
+
+        $this->withSession(['pelanggan_id' => $pelanggan->id])
+            ->post(route('pesanan.simpan'), [
+                'paket_id' => $paket->id,
+                'mua_id' => $mua->id,
+                'tanggal' => $tanggalLibur,
+                'jam' => '08.00-10.00',
+                'lokasi' => 'Jl. Melati No. 1',
+            ])
+            ->assertSessionHasErrors('tanggal');
+    }
+
+    public function test_tidak_bisa_memesan_di_hari_dan_jam_yang_sama(): void
+    {
+        $this->seed();
+
+        $pelanggan1 = Pelanggan::firstOrFail();
+        $pelanggan2 = Pelanggan::create([
+            'nama_lengkap' => 'Siti Aminah',
+            'email' => 'siti@example.com',
+            'no_hp' => '08123450000',
+            'password' => 'rahasia123',
+        ]);
+        $paket = Paket::firstOrFail();
+        $mua = Mua::firstOrFail();
+        $tanggal = now()->addDays(8)->toDateString();
+
+        $this->withSession(['pelanggan_id' => $pelanggan1->id])
+            ->post(route('pesanan.simpan'), [
+                'paket_id' => $paket->id,
+                'mua_id' => $mua->id,
+                'tanggal' => $tanggal,
+                'jam' => '10.00-12.00',
+                'lokasi' => 'Jl. Mawar No. 5',
+            ])
+            ->assertRedirect();
+
+        $this->withSession(['pelanggan_id' => $pelanggan2->id])
+            ->post(route('pesanan.simpan'), [
+                'paket_id' => $paket->id,
+                'mua_id' => $mua->id,
+                'tanggal' => $tanggal,
+                'jam' => '10.00-12.00',
+                'lokasi' => 'Jl. Anggrek No. 9',
+            ])
+            ->assertSessionHasErrors('jam');
+
+        $this->assertDatabaseCount('pesanan', 1);
+    }
+
+    public function test_admin_dapat_menolak_pembayaran_dengan_alasan_dan_tampil_di_pelanggan(): void
+    {
+        $this->seed();
+
+        $pelanggan = Pelanggan::firstOrFail();
+        $paket = Paket::firstOrFail();
+        $mua = Mua::firstOrFail();
+
+        $pesanan = Pesanan::create([
+            'no_pesanan' => '#ORD-TOLAK-01',
+            'pelanggan_id' => $pelanggan->id,
+            'paket_id' => $paket->id,
+            'mua_id' => $mua->id,
+            'tanggal_acara' => now()->addDays(9)->toDateString(),
+            'jam_sesi' => '13.00-15.00',
+            'lokasi_acara' => 'Jl. Kenanga No. 3',
+            'total_biaya' => $paket->harga,
+            'nominal_dp' => (int) round($paket->harga * 0.3),
+            'sisa_pelunasan' => $paket->harga - (int) round($paket->harga * 0.3),
+            'status' => 'menunggu_verifikasi_dp',
+        ]);
+
+        $this->post(route('admin.pesanan.tolak', $pesanan->id), [
+            'alasan_penolakan' => 'Nominal transfer DP tidak sesuai.',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('pesanan', [
+            'id' => $pesanan->id,
+            'status' => 'ditolak',
+            'alasan_penolakan' => 'Nominal transfer DP tidak sesuai.',
+        ]);
+
+        $this->withSession(['pelanggan_id' => $pelanggan->id])
+            ->get(route('pesanan_saya'))
+            ->assertOk()
+            ->assertSee('Pembayaran Ditolak')
+            ->assertSee('Nominal transfer DP tidak sesuai.');
+    }
+
+    public function test_mua_dapat_upload_foto_dan_portofolio_serta_tampil_di_pilih_mua(): void
+    {
+        Storage::fake('public');
+        $this->seed();
+
+        $pelanggan = Pelanggan::firstOrFail();
+        $paket = Paket::firstOrFail();
+        $mua = Mua::where('email', 'mua@siperi.test')->firstOrFail();
+
+        $this->withSession(['mua_id' => $mua->id])
+            ->post(route('mua.profil.update'), [
+                'foto' => UploadedFile::fake()->image('mua-sarah.jpg'),
+                'portofolio' => 'Spesialis pengantin adat & modern, 30+ acara.',
+            ])
+            ->assertRedirect();
+
+        $mua->refresh();
+        $this->assertNotNull($mua->foto);
+        Storage::disk('public')->assertExists($mua->foto);
+
+        Pesanan::create([
+            'no_pesanan' => '#ORD-HIST-01',
+            'pelanggan_id' => $pelanggan->id,
+            'paket_id' => $paket->id,
+            'mua_id' => $mua->id,
+            'tanggal_acara' => now()->subDays(5)->toDateString(),
+            'jam_sesi' => '08.00-10.00',
+            'lokasi_acara' => 'Jl. Dahlia No. 7',
+            'total_biaya' => $paket->harga,
+            'nominal_dp' => (int) round($paket->harga * 0.3),
+            'sisa_pelunasan' => $paket->harga - (int) round($paket->harga * 0.3),
+            'status' => 'lunas',
+        ]);
+
+        $this->withSession(['pelanggan_id' => $pelanggan->id])
+            ->get(route('pilih-mua', ['paket_id' => $paket->id]))
+            ->assertOk()
+            ->assertSee($mua->foto)
+            ->assertSee('Portofolio')
+            ->assertSee('Spesialis pengantin adat &amp; modern, 30+ acara.', false)
+            ->assertSee('Riwayat Pekerjaan Selesai (1)');
+    }
+
+    public function test_mua_dapat_upload_dan_hapus_foto_hasil_rias_pelanggan_di_portofolio(): void
+    {
+        Storage::fake('public');
+        $this->seed();
+
+        $pelanggan = Pelanggan::firstOrFail();
+        $paket = Paket::firstOrFail();
+        $mua = Mua::where('email', 'mua@siperi.test')->firstOrFail();
+
+        $this->withSession(['mua_id' => $mua->id])
+            ->post(route('mua.portofolio.simpan'), [
+                'foto' => UploadedFile::fake()->image('rias-akad.jpg'),
+                'keterangan' => 'Rias Akad - Rina',
+            ])
+            ->assertRedirect();
+
+        $item = PortofolioMua::firstOrFail();
+        Storage::disk('public')->assertExists($item->foto);
+
+        $this->withSession(['pelanggan_id' => $pelanggan->id])
+            ->get(route('pilih-mua', ['paket_id' => $paket->id]))
+            ->assertOk()
+            ->assertSee('Rias Akad - Rina')
+            ->assertSee($item->foto);
+
+        $this->get(route('mua.portofolio.hapus', $item->id))->assertRedirect();
+        $this->assertDatabaseCount('portofolio_mua', 0);
+    }
+
+    public function test_admin_dapat_upload_dan_hapus_galeri_beranda(): void
+    {
+        Storage::fake('public');
+
+        $this->post(route('admin.galeri.simpan'), [
+            'foto' => UploadedFile::fake()->image('pengantin.jpg'),
+            'keterangan' => 'Rias Pengantin Adat',
+        ])->assertRedirect();
+
+        $galeri = Galeri::firstOrFail();
+        Storage::disk('public')->assertExists($galeri->foto);
+
+        $this->get(route('beranda'))
+            ->assertOk()
+            ->assertSee('Selamat Datang di Website SIPERI')
+            ->assertSee('Rias Pengantin Adat')
+            ->assertSee($galeri->foto);
+
+        $this->get(route('admin.galeri.hapus', $galeri->id))->assertRedirect();
+        $this->assertDatabaseCount('galeri', 0);
     }
 }

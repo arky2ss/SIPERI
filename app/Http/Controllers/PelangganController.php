@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Galeri;
 use App\Models\Paket;
 use App\Models\Pelanggan;
 use Illuminate\Http\RedirectResponse;
@@ -14,8 +15,9 @@ class PelangganController extends Controller
     public function beranda(): View
     {
         $pakets = Paket::where('status', 'Aktif')->get();
+        $galeris = Galeri::latest()->get();
 
-        return view('pelanggan.beranda', compact('pakets'));
+        return view('pelanggan.beranda', compact('pakets', 'galeris'));
     }
 
     public function updateProfil(Request $request, int $id): RedirectResponse

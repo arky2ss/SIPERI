@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Beranda - SIPERI')
 
@@ -8,6 +8,31 @@
   @if (session('success'))
     <div class="alert alert-success small py-2 mb-4">{{ session('success') }}</div>
   @endif
+
+    <div class="card card-custom shadow-sm p-4 p-md-5 mb-5 text-center">
+      <h2 class="fw-bold text-brand mb-2">Selamat Datang di Website SIPERI</h2>
+      <p class="text-muted small mb-0 mx-auto" style="max-width: 620px;">
+        Sistem Informasi Pemesanan Paket Rias dan Resepsi Pernikahan. Temukan hasil riasan terbaik dari tim MUA profesional kami sebelum memilih paket acara Anda.
+      </p>
+
+      @if (isset($galeris) && $galeris->isNotEmpty())
+        <div class="row g-3 justify-content-center mt-4">
+          @foreach ($galeris as $galeri)
+            <div class="col-6 col-md-3">
+              <div class="border rounded bg-light p-2 h-100">
+                <a href="{{ asset('storage/'.$galeri->foto) }}" target="_blank" title="Klik untuk lihat gambar full">
+                  <img src="{{ asset('storage/'.$galeri->foto) }}" alt="{{ $galeri->keterangan ?? 'Hasil Rias SIPERI' }}"
+                    class="rounded w-100" style="height: 200px; object-fit: contain; background-color: #f8f9fa;">
+                </a>
+                @if ($galeri->keterangan)
+                  <div class="small text-secondary mt-2">{{ $galeri->keterangan }}</div>
+                @endif
+              </div>
+            </div>
+          @endforeach
+        </div>
+      @endif
+    </div>
 
     <div class="text-center mb-5">
       <h2 class="fw-bold text-brand mb-1">Pilihan Paket Rias</h2>

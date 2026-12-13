@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LiburMua;
 use App\Models\Mua;
 use App\Models\Paket;
 use App\Models\Pesanan;
@@ -48,6 +49,28 @@ class PesananController extends Controller
             'max' => ':attribute maksimal :max karakter.',
         ]);
 
+        $isLibur = LiburMua::where('mua_id', $validated['mua_id'])
+            ->whereDate('tanggal_libur', $validated['tanggal'])
+            ->exists();
+
+        if ($isLibur) {
+            return back()
+                ->withErrors(['tanggal' => 'MUA sedang libur pada tanggal tersebut. Silakan pilih tanggal lain.'])
+                ->withInput();
+        }
+
+        $sudahDipesan = Pesanan::where('mua_id', $validated['mua_id'])
+            ->whereDate('tanggal_acara', $validated['tanggal'])
+            ->where('jam_sesi', $validated['jam'])
+            ->where('status', '!=', 'ditolak')
+            ->exists();
+
+        if ($sudahDipesan) {
+            return back()
+                ->withErrors(['jam' => 'Jadwal MUA pada tanggal dan jam tersebut sudah dipesan. Silakan pilih tanggal atau jam lain.'])
+                ->withInput();
+        }
+
         $paket = Paket::findOrFail($validated['paket_id']);
         $totalBiaya = $paket->harga;
         $nominalDp = (int) round($totalBiaya * 0.3);
@@ -74,9 +97,17 @@ class PesananController extends Controller
 
     public function bayarDp(Request $request): View
     {
+        $pelangganId = $request->session()->get('pelanggan_id');
+
         $pesanan = $request->query('id')
             ? Pesanan::with(['paket', 'mua'])->find($request->query('id'))
-            : null;
+            : ($pelangganId
+                ? Pesanan::with(['paket', 'mua'])
+                    ->where('pelanggan_id', $pelangganId)
+                    ->where('status', 'menunggu_dp')
+                    ->latest()
+                    ->first()
+                : null);
 
         return view('pelanggan.bayar-dp', compact('pesanan'));
     }
@@ -124,9 +155,17 @@ class PesananController extends Controller
 
     public function pelunasan(Request $request): View
     {
+        $pelangganId = $request->session()->get('pelanggan_id');
+
         $pesanan = $request->query('id')
             ? Pesanan::with(['paket', 'mua'])->find($request->query('id'))
-            : null;
+            : ($pelangganId
+                ? Pesanan::with(['paket', 'mua'])
+                    ->where('pelanggan_id', $pelangganId)
+                    ->where('status', 'layanan_selesai')
+                    ->latest()
+                    ->first()
+                : null);
 
         return view('pelanggan.pelunasan', compact('pesanan'));
     }

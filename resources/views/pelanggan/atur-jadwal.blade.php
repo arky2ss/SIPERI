@@ -1,18 +1,18 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Atur Jadwal - SIPERI')
 
 @section('content')
 @php
   $fallbackPakets = [
-      1 => ['nama' => 'Paket 1 Â· Rias Pengantin Standar', 'harga' => 750000],
-      2 => ['nama' => 'Paket 2 Â· Rias & Tata Rambut / Hijab', 'harga' => 1500000],
-      3 => ['nama' => 'Paket Komplit Â· Semua Kebutuhan Resepsi', 'harga' => 3500000],
+      1 => ['nama' => 'Paket 1 · Rias Pengantin Standar', 'harga' => 750000],
+      2 => ['nama' => 'Paket 2 · Rias & Tata Rambut / Hijab', 'harga' => 1500000],
+      3 => ['nama' => 'Paket Komplit · Semua Kebutuhan Resepsi', 'harga' => 3500000],
   ];
   $selectedPaketId = $paket?->id ?? (int) request('paket_id', 1);
   $paketLabel = $paket
-      ? $paket->nama_paket.' Â· '.$paket->deskripsi
-      : ($fallbackPakets[$selectedPaketId]['nama'] ?? 'Paket 1 Â· Rias Pengantin Standar');
+      ? $paket->nama_paket.' · '.$paket->deskripsi
+      : ($fallbackPakets[$selectedPaketId]['nama'] ?? 'Paket 1 · Rias Pengantin Standar');
   $paketHarga = $paket?->harga ?? ($fallbackPakets[$selectedPaketId]['harga'] ?? 750000);
   $muaLabel = $mua?->nama_mua ?? request('mua_nama', 'MUA Sarah');
 @endphp

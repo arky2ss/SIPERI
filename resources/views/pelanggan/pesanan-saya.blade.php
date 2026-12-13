@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Pesanan Saya - SIPERI')
 
@@ -45,7 +45,7 @@
           <h5 class="fw-bold {{ $pesanan->status === 'lunas' ? 'text-muted' : 'text-brand' }} mb-0 mt-1">
             {{ $pesanan->paket?->nama_paket ?? 'Paket Rias' }}
             @if ($pesanan->paket?->deskripsi)
-              Â· {{ $pesanan->paket->deskripsi }}
+              · {{ $pesanan->paket->deskripsi }}
             @endif
           </h5>
         </div>
@@ -63,6 +63,12 @@
           <div class="col-sm-12 text-success fw-semibold mt-1"><i class="bi bi-check-circle me-1"></i> Seluruh pembayaran dan layanan telah tuntas.</div>
         @endif
       </div>
+
+      @if ($pesanan->status === 'ditolak' && $pesanan->alasan_penolakan)
+        <div class="alert alert-danger small py-2 px-3 mb-2">
+          <strong>Alasan Ditolak:</strong> {{ $pesanan->alasan_penolakan }}
+        </div>
+      @endif
 
       @if ($pesanan->status === 'menunggu_dp')
         <div class="d-flex justify-content-end gap-2 pt-2 border-top">

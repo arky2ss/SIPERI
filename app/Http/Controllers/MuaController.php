@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\LiburMua;
 use App\Models\Mua;
 use App\Models\Pesanan;
+use App\Models\PortofolioMua;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +17,16 @@ class MuaController extends Controller
     public function pilihMua(Request $request): View
     {
         $paketId = $request->query('paket_id');
-        $muas = Mua::where('status', 'Tersedia')->get();
+        $muas = Mua::where('status', 'Tersedia')
+            ->with([
+                'portofolios' => fn ($query) => $query->latest(),
+                'pesanans' => function ($query): void {
+                    $query->with('paket')
+                        ->whereIn('status', ['layanan_selesai', 'lunas'])
+                        ->latest('tanggal_acara');
+                },
+            ])
+            ->get();
 
         return view('pelanggan.pilih-mua', compact('muas', 'paketId'));
     }
@@ -30,6 +40,10 @@ class MuaController extends Controller
             ? LiburMua::where('mua_id', $muaId)->orderBy('tanggal_libur')->get()
             : collect();
 
+        $portofolios = $muaId
+            ? PortofolioMua::where('mua_id', $muaId)->latest()->get()
+            : collect();
+
         $pesanans = $muaId
             ? Pesanan::with(['pelanggan', 'paket'])
                 ->where('mua_id', $muaId)
@@ -38,7 +52,7 @@ class MuaController extends Controller
                 ->get()
             : collect();
 
-        return view('mua.dashboard', compact('mua', 'liburs', 'pesanans'));
+        return view('mua.dashboard', compact('mua', 'liburs', 'portofolios', 'pesanans'));
     }
 
     public function simpan(Request $request): RedirectResponse
@@ -50,6 +64,7 @@ class MuaController extends Controller
             'password' => 'required|min:6',
             'spesialisasi' => 'required|max:150',
             'pengalaman' => 'required|max:50',
+            'portofolio' => 'nullable|max:500',
             'kontak' => 'required|max:20',
             'status' => 'required|in:Tersedia,Libur',
         ], [
@@ -83,6 +98,7 @@ class MuaController extends Controller
             'email' => ['required', 'email', 'max:100', Rule::unique('mua', 'email')->ignore($mua->id)],
             'spesialisasi' => 'required|max:150',
             'pengalaman' => 'required|max:50',
+            'portofolio' => 'nullable|max:500',
             'kontak' => 'required|max:20',
             'status' => 'required|in:Tersedia,Libur',
         ], [
@@ -167,5 +183,82 @@ class MuaController extends Controller
         $pesanan->update(['status' => 'layanan_selesai']);
 
         return back()->with('success', 'Layanan berhasil ditandai selesai!');
+    }
+
+    public function updateProfil(Request $request): RedirectResponse
+    {
+        $muaId = $request->session()->get('mua_id');
+
+        if (! $muaId) {
+            return back()->withErrors([
+                'mua_id' => 'Sesi MUA tidak ditemukan. Silakan masuk terlebih dahulu melalui halaman Login MUA.',
+            ]);
+        }
+
+        $mua = Mua::findOrFail($muaId);
+
+        $validated = $request->validate([
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'portofolio' => 'nullable|max:500',
+        ], [
+            'image' => ':attribute harus berupa file gambar.',
+            'mimes' => ':attribute harus berformat: :values.',
+            'max' => ':attribute maksimal :max karakter/KB.',
+        ]);
+
+        if ($request->hasFile('foto')) {
+            if ($mua->foto) {
+                Storage::disk('public')->delete($mua->foto);
+            }
+            $validated['foto'] = $request->file('foto')->store('foto_mua', 'public');
+        }
+
+        $mua->update($validated);
+
+        return back()->with('success', 'Foto & portofolio MUA berhasil diperbarui!');
+    }
+
+    public function simpanPortofolio(Request $request): RedirectResponse
+    {
+        $muaId = $request->session()->get('mua_id');
+
+        if (! $muaId) {
+            return back()->withErrors([
+                'mua_id' => 'Sesi MUA tidak ditemukan. Silakan masuk terlebih dahulu melalui halaman Login MUA.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'foto' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'keterangan' => 'nullable|max:150',
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'image' => ':attribute harus berupa file gambar.',
+            'mimes' => ':attribute harus berformat: :values.',
+            'max' => ':attribute maksimal :max karakter/KB.',
+        ]);
+
+        $pathFoto = $request->file('foto')->store('portofolio_mua', 'public');
+
+        PortofolioMua::create([
+            'mua_id' => $muaId,
+            'foto' => $pathFoto,
+            'keterangan' => $validated['keterangan'] ?? null,
+        ]);
+
+        return back()->with('success', 'Foto hasil rias berhasil ditambahkan ke portofolio!');
+    }
+
+    public function hapusPortofolio(int $id): RedirectResponse
+    {
+        $portofolio = PortofolioMua::findOrFail($id);
+
+        if ($portofolio->foto) {
+            Storage::disk('public')->delete($portofolio->foto);
+        }
+
+        $portofolio->delete();
+
+        return back()->with('success', 'Foto portofolio berhasil dihapus!');
     }
 }

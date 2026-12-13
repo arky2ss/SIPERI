@@ -16,6 +16,7 @@ class Mua extends Model
         'password',
         'spesialisasi',
         'pengalaman',
+        'portofolio',
         'kontak',
         'status',
     ];
@@ -42,5 +43,10 @@ class Mua extends Model
     public function liburMuas(): HasMany
     {
         return $this->hasMany(LiburMua::class, 'mua_id');
+    }
+
+    public function portofolios(): HasMany
+    {
+        return $this->hasMany(PortofolioMua::class, 'mua_id');
     }
 }

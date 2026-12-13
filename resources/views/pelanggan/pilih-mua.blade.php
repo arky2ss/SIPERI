@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Pilih MUA - SIPERI')
 
@@ -15,12 +15,24 @@
         <div class="col-md-4">
           <div class="card card-custom shadow-sm p-4 text-center h-100 d-flex flex-column justify-content-between">
             <div>
-              <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background-color: #ede8dc; color: #633a3a;">
-                <i class="bi bi-person-fill fs-1"></i>
-              </div>
+              @if ($mua->foto)
+                <img src="{{ asset('storage/'.$mua->foto) }}" alt="{{ $mua->nama_mua }}"
+                  class="rounded-circle mx-auto mb-3 d-block border"
+                  style="width: 80px; height: 80px; object-fit: cover;">
+              @else
+                <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background-color: #ede8dc; color: #633a3a;">
+                  <i class="bi bi-person-fill fs-1"></i>
+                </div>
+              @endif
               <h5 class="fw-bold text-brand mb-1">{{ $mua->nama_mua }}</h5>
               <p class="text-muted small mb-2">{{ $mua->spesialisasi }}</p>
-              <span class="badge bg-light text-secondary border small mb-4">{{ $mua->pengalaman }} Pengalaman</span>
+              <span class="badge bg-light text-secondary border small mb-3">{{ $mua->pengalaman }} Pengalaman</span>
+
+              <div class="mb-3">
+                <button type="button" class="btn btn-sm btn-outline-custom px-3" data-bs-toggle="modal" data-bs-target="#modalPortofolio{{ $mua->id }}">
+                  <i class="bi bi-briefcase me-1"></i> Portofolio
+                </button>
+              </div>
             </div>
             <div>
               <a href="{{ route('atur-jadwal', ['paket_id' => $paketId ?? request('paket_id', 1), 'mua_id' => $mua->id]) }}" class="btn btn-custom w-100 py-2">Pilih MUA</a>
@@ -85,4 +97,76 @@
     </a>
   </div>
 </div>
+
+@if (isset($muas) && $muas->isNotEmpty())
+  @foreach ($muas as $mua)
+    <div class="modal fade" id="modalPortofolio{{ $mua->id }}" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h6 class="modal-title fw-bold text-brand">Portofolio {{ $mua->nama_mua }}</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body small">
+            <div class="mb-3">
+              <div class="fw-semibold text-brand mb-1">Catatan Portofolio</div>
+              @if ($mua->portofolio)
+                <p class="text-secondary mb-0" style="white-space: pre-line;">{{ $mua->portofolio }}</p>
+              @else
+                <p class="text-muted mb-0">MUA belum menambahkan catatan portofolio.</p>
+              @endif
+            </div>
+
+            <hr class="my-3">
+
+            <div class="mb-3">
+              <div class="fw-semibold text-brand mb-2">Galeri Pelanggan yang Pernah Dirias ({{ $mua->portofolios->count() }})</div>
+              @if ($mua->portofolios->isNotEmpty())
+                <div class="row g-2">
+                  @foreach ($mua->portofolios as $item)
+                    <div class="col-6">
+                      <div class="border rounded p-1 bg-light text-center">
+                        <a href="{{ asset('storage/'.$item->foto) }}" target="_blank" title="Klik untuk lihat gambar full">
+                          <img src="{{ asset('storage/'.$item->foto) }}" alt="{{ $item->keterangan ?? 'Hasil Rias' }}"
+                            class="rounded w-100" style="height: 180px; object-fit: contain; background-color: #f8f9fa;">
+                        </a>
+                        @if ($item->keterangan)
+                          <div class="text-muted mt-1 px-1" style="font-size: 0.75rem;">{{ $item->keterangan }}</div>
+                        @endif
+                      </div>
+                    </div>
+                  @endforeach
+                </div>
+              @else
+                <p class="text-muted mb-0">MUA belum mengunggah foto hasil rias pelanggan.</p>
+              @endif
+            </div>
+
+            <hr class="my-3">
+
+            <div>
+              <div class="fw-semibold text-brand mb-1">Riwayat Pekerjaan Selesai ({{ $mua->pesanans->count() }})</div>
+              @if ($mua->pesanans->isNotEmpty())
+                <ul class="ps-3 mb-0 text-secondary">
+                  @foreach ($mua->pesanans as $riwayat)
+                    <li class="mb-1">
+                      <strong>{{ $riwayat->paket?->nama_paket ?? 'Paket Rias' }}</strong>
+                      — {{ \Carbon\Carbon::parse($riwayat->tanggal_acara)->translatedFormat('d M Y') }}
+                    </li>
+                  @endforeach
+                </ul>
+              @else
+                <p class="text-muted mb-0">Belum ada riwayat pekerjaan selesai.</p>
+              @endif
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+            <a href="{{ route('atur-jadwal', ['paket_id' => $paketId ?? request('paket_id', 1), 'mua_id' => $mua->id]) }}" class="btn btn-sm btn-custom">Pilih {{ $mua->nama_mua }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  @endforeach
+@endif
 @endsection

@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Pelunasan Pembayaran - SIPERI')
 
@@ -13,6 +13,12 @@
 
     @if (session('success'))
       <div class="alert alert-success small py-2 mb-3">{{ session('success') }}</div>
+    @endif
+
+    @if (! $pesanan)
+      <div class="alert alert-warning small py-2 mb-3">
+        Belum ada pesanan yang siap dilunasi. Silakan cek status pesanan Anda di <a href="{{ route('pesanan_saya') }}" class="fw-semibold text-decoration-none" style="color: #633a3a;">Pesanan Saya</a>.
+      </div>
     @endif
 
     @if ($errors->any())
