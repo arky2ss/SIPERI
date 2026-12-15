@@ -26,6 +26,13 @@ Route::post('/bayar-dp/{id}', [PesananController::class, 'simpanDp'])->name('pes
 
 Route::get('/pesanan-saya', [PesananController::class, 'pesananSaya'])->name('pesanan_saya');
 
+Route::get('/profil-pelanggan', [PelangganController::class, 'profil'])->name('profil_pelanggan');
+Route::post('/profil-pelanggan', [PelangganController::class, 'updateProfil'])->name('pelanggan.profil.update');
+
+Route::get('/pesanan/{id}/ubah-jadwal', [PesananController::class, 'formUbahJadwal'])->name('pesanan.ubah_jadwal');
+Route::post('/pesanan/{id}/ubah-jadwal', [PesananController::class, 'simpanUbahJadwal'])->name('pesanan.simpan_ubah_jadwal');
+Route::post('/pesanan/{id}/batal', [PesananController::class, 'batalkanPesanan'])->name('pesanan.batal');
+
 Route::get('/pelunasan', [PesananController::class, 'pelunasan'])->name('pelunasan');
 Route::post('/pelunasan/{id}', [PesananController::class, 'simpanPelunasan'])->name('pesanan.simpan_pelunasan');
 

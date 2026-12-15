@@ -20,9 +20,30 @@ class PelangganController extends Controller
         return view('pelanggan.beranda', compact('pakets', 'galeris'));
     }
 
-    public function updateProfil(Request $request, int $id): RedirectResponse
+    public function profil(Request $request): View|RedirectResponse
     {
-        $pelanggan = Pelanggan::findOrFail($id);
+        $pelangganId = $request->session()->get('pelanggan_id');
+
+        if (! $pelangganId) {
+            return redirect()->route('login_pelanggan')
+                ->withErrors(['email' => 'Silakan masuk sebagai Pelanggan terlebih dahulu.']);
+        }
+
+        $pelanggan = Pelanggan::findOrFail($pelangganId);
+
+        return view('pelanggan.profil', compact('pelanggan'));
+    }
+
+    public function updateProfil(Request $request): RedirectResponse
+    {
+        $pelangganId = $request->session()->get('pelanggan_id');
+
+        if (! $pelangganId) {
+            return redirect()->route('login_pelanggan')
+                ->withErrors(['email' => 'Silakan masuk sebagai Pelanggan terlebih dahulu.']);
+        }
+
+        $pelanggan = Pelanggan::findOrFail($pelangganId);
 
         $validated = $request->validate([
             'nama_lengkap' => 'required|max:100|regex:/^[a-zA-Z\s.,-]+$/',
@@ -37,6 +58,8 @@ class PelangganController extends Controller
         ]);
 
         $pelanggan->update($validated);
+
+        $request->session()->put('pelanggan_nama', $pelanggan->nama_lengkap);
 
         return back()->with('success', 'Profil pelanggan berhasil diperbarui!');
     }

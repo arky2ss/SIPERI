@@ -62,7 +62,7 @@ class PesananController extends Controller
         $sudahDipesan = Pesanan::where('mua_id', $validated['mua_id'])
             ->whereDate('tanggal_acara', $validated['tanggal'])
             ->where('jam_sesi', $validated['jam'])
-            ->where('status', '!=', 'ditolak')
+            ->whereNotIn('status', ['ditolak', 'dibatalkan'])
             ->exists();
 
         if ($sudahDipesan) {
@@ -198,5 +198,122 @@ class PesananController extends Controller
 
         return redirect()->route('pesanan_saya')
             ->with('success', 'Bukti pelunasan berhasil diunggah dan menunggu verifikasi admin!');
+    }
+
+    public function formUbahJadwal(Request $request, int $id): View|RedirectResponse
+    {
+        $pesanan = $this->pesananMilikPelanggan($request, $id);
+
+        if (! $pesanan) {
+            return redirect()->route('pesanan_saya')
+                ->withErrors(['pesanan' => 'Pesanan tidak ditemukan.']);
+        }
+
+        if (! $this->bolehDiubahAtauDibatalkan($pesanan)) {
+            return redirect()->route('pesanan_saya')
+                ->withErrors(['pesanan' => 'Jadwal pesanan ini sudah tidak dapat diubah.']);
+        }
+
+        $pesanan->load(['paket', 'mua']);
+
+        return view('pelanggan.ubah-jadwal', compact('pesanan'));
+    }
+
+    public function simpanUbahJadwal(Request $request, int $id): RedirectResponse
+    {
+        $pesanan = $this->pesananMilikPelanggan($request, $id);
+
+        if (! $pesanan) {
+            return redirect()->route('pesanan_saya')
+                ->withErrors(['pesanan' => 'Pesanan tidak ditemukan.']);
+        }
+
+        if (! $this->bolehDiubahAtauDibatalkan($pesanan)) {
+            return redirect()->route('pesanan_saya')
+                ->withErrors(['pesanan' => 'Jadwal pesanan ini sudah tidak dapat diubah.']);
+        }
+
+        $validated = $request->validate([
+            'tanggal' => 'required|date|after_or_equal:today',
+            'jam' => 'required|max:30',
+            'lokasi' => 'required|max:255',
+            'catatan' => 'nullable|max:500',
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'date' => 'Format tanggal tidak valid.',
+            'after_or_equal' => 'Tanggal acara minimal hari ini.',
+            'max' => ':attribute maksimal :max karakter.',
+        ]);
+
+        $isLibur = LiburMua::where('mua_id', $pesanan->mua_id)
+            ->whereDate('tanggal_libur', $validated['tanggal'])
+            ->exists();
+
+        if ($isLibur) {
+            return back()
+                ->withErrors(['tanggal' => 'MUA sedang libur pada tanggal tersebut. Silakan pilih tanggal lain.'])
+                ->withInput();
+        }
+
+        $sudahDipesan = Pesanan::where('mua_id', $pesanan->mua_id)
+            ->whereDate('tanggal_acara', $validated['tanggal'])
+            ->where('jam_sesi', $validated['jam'])
+            ->whereNotIn('status', ['ditolak', 'dibatalkan'])
+            ->where('id', '!=', $pesanan->id)
+            ->exists();
+
+        if ($sudahDipesan) {
+            return back()
+                ->withErrors(['jam' => 'Jadwal MUA pada tanggal dan jam tersebut sudah dipesan. Silakan pilih tanggal atau jam lain.'])
+                ->withInput();
+        }
+
+        $pesanan->update([
+            'tanggal_acara' => $validated['tanggal'],
+            'jam_sesi' => $validated['jam'],
+            'lokasi_acara' => $validated['lokasi'],
+            'catatan' => $validated['catatan'] ?? null,
+        ]);
+
+        return redirect()->route('pesanan_saya')
+            ->with('success', 'Jadwal pesanan berhasil diubah!');
+    }
+
+    public function batalkanPesanan(Request $request, int $id): RedirectResponse
+    {
+        $pesanan = $this->pesananMilikPelanggan($request, $id);
+
+        if (! $pesanan) {
+            return redirect()->route('pesanan_saya')
+                ->withErrors(['pesanan' => 'Pesanan tidak ditemukan.']);
+        }
+
+        if (! $this->bolehDiubahAtauDibatalkan($pesanan)) {
+            return redirect()->route('pesanan_saya')
+                ->withErrors(['pesanan' => 'Pesanan ini sudah tidak dapat dibatalkan.']);
+        }
+
+        $pesanan->update(['status' => 'dibatalkan']);
+
+        return redirect()->route('pesanan_saya')
+            ->with('success', 'Pesanan berhasil dibatalkan. Jadwal MUA pada tanggal tersebut kembali tersedia.');
+    }
+
+    private function pesananMilikPelanggan(Request $request, int $id): ?Pesanan
+    {
+        $pelangganId = $request->session()->get('pelanggan_id');
+
+        if (! $pelangganId) {
+            return null;
+        }
+
+        return Pesanan::where('id', $id)
+            ->where('pelanggan_id', $pelangganId)
+            ->first();
+    }
+
+    private function bolehDiubahAtauDibatalkan(Pesanan $pesanan): bool
+    {
+        return in_array($pesanan->status, ['menunggu_dp', 'menunggu_verifikasi_dp', 'terkonfirmasi'], true);
     }
 }

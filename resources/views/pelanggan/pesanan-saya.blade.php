@@ -33,6 +33,7 @@
       'menunggu_verifikasi_pelunasan' => ['label' => 'Menunggu Verifikasi Pelunasan', 'badge' => 'bg-warning text-dark'],
       'lunas' => ['label' => 'Selesai & Lunas', 'badge' => 'bg-success text-white'],
       'ditolak' => ['label' => 'Pembayaran Ditolak', 'badge' => 'bg-danger text-white'],
+      'dibatalkan' => ['label' => 'Dibatalkan', 'badge' => 'bg-dark text-white'],
     ];
   @endphp
 
@@ -70,11 +71,21 @@
         </div>
       @endif
 
-      @if ($pesanan->status === 'menunggu_dp')
+      @if (in_array($pesanan->status, ['menunggu_dp', 'menunggu_verifikasi_dp', 'terkonfirmasi']))
         <div class="d-flex justify-content-end gap-2 pt-2 border-top">
-          <a href="{{ route('bayar_dp', ['id' => $pesanan->id]) }}" class="btn btn-custom btn-sm px-4">
-            Bayar DP Sekarang
+          <a href="{{ route('pesanan.ubah_jadwal', $pesanan->id) }}" class="btn btn-outline-custom btn-sm px-3">
+            Ubah Jadwal
           </a>
+          <form action="{{ route('pesanan.batal', $pesanan->id) }}" method="POST"
+            onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?')">
+            @csrf
+            <button type="submit" class="btn btn-outline-danger btn-sm px-3">Batalkan</button>
+          </form>
+          @if ($pesanan->status === 'menunggu_dp')
+            <a href="{{ route('bayar_dp', ['id' => $pesanan->id]) }}" class="btn btn-custom btn-sm px-4">
+              Bayar DP Sekarang
+            </a>
+          @endif
         </div>
       @elseif ($pesanan->status === 'layanan_selesai')
         <div class="d-flex justify-content-end gap-2 pt-2 border-top">

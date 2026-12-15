@@ -37,6 +37,10 @@
           <a class="nav-link {{ request()->routeIs('pesanan_saya') ? 'active' : '' }}"
             href="{{ route('pesanan_saya') }}">Pesanan Saya</a>
         </li>
+        <li class="nav-item">
+          <a class="nav-link {{ request()->routeIs('profil_pelanggan') ? 'active' : '' }}"
+            href="{{ route('profil_pelanggan') }}">Profil</a>
+        </li>
         <li class="nav-item ms-2">
           <span class="badge rounded-pill bg-light text-dark px-3 py-2 small">
             {{ session('pelanggan_nama') ?? 'Pelanggan' }}
