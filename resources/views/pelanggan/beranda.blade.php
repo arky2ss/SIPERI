@@ -9,23 +9,37 @@
     <div class="alert alert-success small py-2 mb-4">{{ session('success') }}</div>
   @endif
 
-    <div class="card card-custom shadow-sm mb-5 overflow-hidden text-center">
-      <img src="{{ asset('images/banner-siperi.webp') }}" alt="Selamat Datang di Website SIPERI"
-        class="w-100" style="display: block; object-fit: cover;">
-      <div class="p-4">
-        <h2 class="visually-hidden">Selamat Datang di Website SIPERI</h2>
-        <p class="text-muted small mb-0 mx-auto" style="max-width: 620px;">
-          Sistem Informasi Pemesanan Paket Rias dan Resepsi Pernikahan. Temukan hasil riasan terbaik dari tim MUA profesional kami sebelum memilih paket acara Anda.
-        </p>
-      </div>
+    <div class="card card-custom shadow-sm p-4 p-md-5 mb-5 text-center">
+      <h2 class="fw-bold text-brand mb-2">Selamat Datang di Website SIPERI</h2>
+      <p class="text-muted small mb-0 mx-auto" style="max-width: 620px;">
+        Sistem Informasi Pemesanan Paket Rias dan Resepsi Pernikahan. Temukan hasil riasan terbaik dari tim MUA profesional kami sebelum memilih paket acara Anda.
+      </p>
+
+      @if (isset($galeris) && $galeris->isNotEmpty())
+        <div class="row g-3 justify-content-center mt-4">
+          @foreach ($galeris as $galeri)
+            <div class="col-6 col-md-3">
+              <div class="border rounded bg-light p-2 h-100">
+                <a href="{{ asset('storage/'.$galeri->foto) }}" target="_blank" title="Klik untuk lihat gambar full">
+                  <img src="{{ asset('storage/'.$galeri->foto) }}" alt="{{ $galeri->keterangan ?? 'Hasil Rias SIPERI' }}"
+                    class="rounded w-100" style="height: 200px; object-fit: contain; background-color: #f8f9fa;">
+                </a>
+                @if ($galeri->keterangan)
+                  <div class="small text-secondary mt-2">{{ $galeri->keterangan }}</div>
+                @endif
+              </div>
+            </div>
+          @endforeach
+        </div>
+      @endif
     </div>
 
-    <div id="paket" class="text-center mb-4">
+    <div class="text-center mb-5">
       <h2 class="fw-bold text-brand mb-1">Pilihan Paket Rias</h2>
       <p class="text-muted small mb-0">Pilih paket yang sesuai dengan kebutuhan acara pernikahan Anda</p>
     </div>
 
-    <div class="row g-4 justify-content-center mb-5">
+    <div id="paket" class="row g-4 justify-content-center">
 
       @if (isset($pakets) && $pakets->isNotEmpty())
         @foreach ($pakets as $paket)
@@ -107,31 +121,7 @@
         </div>
       @endif
 
-
-    @if (isset($galeris) && $galeris->isNotEmpty())
-    <div class="text-center mb-4">
-      <h2 class="fw-bold text-brand mb-1">Galeri Hasil Rias</h2>
-      <p class="text-muted small mb-0">Hasil riasan terbaik dari tim MUA profesional kami</p>
     </div>
-
-    <div class="card card-custom shadow-sm p-4 p-md-5 mb-5 text-center">
-        <div class="row g-3 justify-content-center ">
-          @foreach ($galeris as $galeri)
-            <div class="col-6 col-md-3">
-              <div class="border rounded bg-light p-2 h-100">
-                <a href="{{ asset('storage/'.$galeri->foto) }}" target="_blank" title="Klik untuk lihat gambar full">
-                  <img src="{{ asset('storage/'.$galeri->foto) }}" alt="{{ $galeri->keterangan ?? 'Hasil Rias SIPERI' }}"
-                    class="rounded w-100" style="height: 200px; object-fit: contain; background-color: #f8f9fa;">
-                </a>
-                @if ($galeri->keterangan)
-                  <div class="small text-secondary mt-2">{{ $galeri->keterangan }}</div>
-                @endif
-              </div>
-            </div>
-          @endforeach
-        </div>
-    </div>
-    @endif
 
   </div>
 @endsection
