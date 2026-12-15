@@ -40,9 +40,6 @@
         <a class="nav-link {{ request()->routeIs('beranda') ? 'active' : '' }}"
           href="{{ route('beranda') }}">Beranda</a>
       </li>
-      <li class="nav-item">
-        <a class="nav-link" href="{{ route('beranda') }}#paket">Pilih Paket</a>
-      </li>
       @if (session()->has('pelanggan_id'))
         <li class="nav-item">
           <a class="nav-link {{ request()->routeIs('pesanan_saya') ? 'active' : '' }}"
