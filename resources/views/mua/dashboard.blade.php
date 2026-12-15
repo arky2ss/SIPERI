@@ -109,7 +109,7 @@
           <input type="hidden" name="mua_id" value="{{ session('mua_id') }}">
           <div class="mb-3">
             <label for="tgl_libur" class="form-label small fw-semibold">Pilih Tanggal Libur:</label>
-            <input type="date" class="form-control form-control-sm" id="tgl_libur" name="tgl_libur" value="{{ old('tgl_libur') }}" required>
+            <input type="date" class="form-control form-control-sm" id="tgl_libur" name="tgl_libur" value="{{ old('tgl_libur') }}" min="{{ date('Y-m-d') }}" required>
           </div>
           <div class="mb-3">
             <label for="alasan" class="form-label small fw-semibold">Keterangan / Alasan:</label>

@@ -151,14 +151,25 @@ class MuaController extends Controller
 
         $validated = $request->validate([
             'mua_id' => 'required|exists:mua,id',
-            'tgl_libur' => 'required|date',
+            'tgl_libur' => 'required|date|after_or_equal:today',
             'alasan' => 'nullable|max:150',
         ], [
             'required' => ':attribute wajib diisi.',
             'exists' => 'Data MUA tidak ditemukan.',
             'date' => 'Format tanggal tidak valid.',
+            'after_or_equal' => 'Tanggal libur tidak boleh tanggal yang sudah lewat.',
             'max' => ':attribute maksimal :max karakter.',
         ]);
+
+        $sudahAda = LiburMua::where('mua_id', $validated['mua_id'])
+            ->whereDate('tanggal_libur', $validated['tgl_libur'])
+            ->exists();
+
+        if ($sudahAda) {
+            return back()
+                ->withErrors(['tgl_libur' => 'Tanggal tersebut sudah ditandai sebagai hari libur.'])
+                ->withInput();
+        }
 
         LiburMua::create([
             'mua_id' => $validated['mua_id'],
