@@ -32,14 +32,18 @@
           @endforeach
         </div>
       @endif
+
+      <div class="mt-4">
+        <a href="#paket" class="btn btn-outline-custom px-5 py-2">Pilih Paket</a>
+      </div>
     </div>
 
-    <div class="text-center mb-5">
+    <div id="paket" class="text-center mb-4">
       <h2 class="fw-bold text-brand mb-1">Pilihan Paket Rias</h2>
       <p class="text-muted small mb-0">Pilih paket yang sesuai dengan kebutuhan acara pernikahan Anda</p>
     </div>
 
-    <div id="paket" class="row g-4 justify-content-center">
+    <div class="row g-4 justify-content-center">
 
       @if (isset($pakets) && $pakets->isNotEmpty())
         @foreach ($pakets as $paket)
