@@ -1,4 +1,12 @@
-﻿<style>
+<style>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  #paket {
+    scroll-margin-top: 90px;
+  }
+
   .navbar-custom {
     background-color: #633a3a !important;
   }
@@ -31,6 +39,9 @@
       <li class="nav-item">
         <a class="nav-link {{ request()->routeIs('beranda') ? 'active' : '' }}"
           href="{{ route('beranda') }}">Beranda</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="{{ route('beranda') }}#paket">Pilih Paket</a>
       </li>
       @if (session()->has('pelanggan_id'))
         <li class="nav-item">
