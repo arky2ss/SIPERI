@@ -218,6 +218,26 @@ class MuaController extends Controller
         return back()->with('success', 'Foto & portofolio MUA berhasil diperbarui!');
     }
 
+    public function hapusFotoProfil(Request $request): RedirectResponse
+    {
+        $muaId = $request->session()->get('mua_id');
+
+        if (! $muaId) {
+            return back()->withErrors([
+                'mua_id' => 'Sesi MUA tidak ditemukan. Silakan masuk terlebih dahulu melalui halaman Login MUA.',
+            ]);
+        }
+
+        $mua = Mua::findOrFail($muaId);
+
+        if ($mua->foto) {
+            Storage::disk('public')->delete($mua->foto);
+            $mua->update(['foto' => null]);
+        }
+
+        return back()->with('success', 'Foto profil MUA berhasil dihapus!');
+    }
+
     public function simpanPortofolio(Request $request): RedirectResponse
     {
         $muaId = $request->session()->get('mua_id');

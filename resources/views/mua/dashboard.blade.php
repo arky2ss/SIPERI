@@ -42,6 +42,10 @@
           <div class="text-center mb-3">
             <img src="{{ asset('storage/'.$mua->foto) }}" alt="{{ $mua->nama_mua }}"
               class="rounded-circle border" style="width: 80px; height: 80px; object-fit: cover;">
+            <form action="{{ route('mua.profil.hapus_foto') }}" method="POST" class="mt-2">
+              @csrf
+              <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.75rem;">Hapus Foto</button>
+            </form>
           </div>
         @endif
 

@@ -458,4 +458,29 @@ class SiperiControllerTest extends TestCase
         $this->get(route('admin.galeri.hapus', $galeri->id))->assertRedirect();
         $this->assertDatabaseCount('galeri', 0);
     }
+
+    public function test_mua_dapat_menghapus_foto_profil(): void
+    {
+        Storage::fake('public');
+        $this->seed();
+
+        $mua = Mua::where('email', 'mua@siperi.test')->firstOrFail();
+
+        $this->withSession(['mua_id' => $mua->id])
+            ->post(route('mua.profil.update'), [
+                'foto' => UploadedFile::fake()->image('profil.jpg'),
+            ])
+            ->assertRedirect();
+
+        $fotoPath = $mua->fresh()->foto;
+        $this->assertNotNull($fotoPath);
+        Storage::disk('public')->assertExists($fotoPath);
+
+        $this->withSession(['mua_id' => $mua->id])
+            ->post(route('mua.profil.hapus_foto'))
+            ->assertRedirect();
+
+        $this->assertNull($mua->fresh()->foto);
+        Storage::disk('public')->assertMissing($fotoPath);
+    }
 }

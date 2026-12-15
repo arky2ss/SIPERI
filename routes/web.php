@@ -82,6 +82,7 @@ Route::get('/admin/galeri/{id}/hapus', [AdminController::class, 'hapusGaleri'])-
 */
 Route::get('/mua/dashboard', [MuaController::class, 'dashboard'])->name('mua_dashboard');
 Route::post('/mua/profil', [MuaController::class, 'updateProfil'])->name('mua.profil.update');
+Route::post('/mua/profil/hapus-foto', [MuaController::class, 'hapusFotoProfil'])->name('mua.profil.hapus_foto');
 Route::post('/mua/portofolio', [MuaController::class, 'simpanPortofolio'])->name('mua.portofolio.simpan');
 Route::get('/mua/portofolio/{id}/hapus', [MuaController::class, 'hapusPortofolio'])->name('mua.portofolio.hapus');
 Route::post('/mua/libur', [MuaController::class, 'simpanLibur'])->name('mua.libur.simpan');
@@ -91,3 +92,15 @@ Route::post('/mua/pesanan/{id}/selesai', [MuaController::class, 'selesaiLayanan'
 Route::get('/navbar', function () {
     return view('layouts.navbar');
 })->name('navbar');
+
+Route::get('/storage/{path}', function (string $path) {
+    $baseDir = realpath(storage_path('app/public'));
+    $fullPath = $baseDir ? realpath($baseDir.DIRECTORY_SEPARATOR.$path) : false;
+
+    abort_unless(
+        $baseDir && $fullPath && str_starts_with($fullPath, $baseDir.DIRECTORY_SEPARATOR) && is_file($fullPath),
+        404
+    );
+
+    return response()->file($fullPath);
+})->where('path', '.*');
