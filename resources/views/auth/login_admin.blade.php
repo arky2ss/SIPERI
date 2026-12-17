@@ -32,12 +32,6 @@
 </head>
 
 <body>
-  {{--
-    Halaman Login Admin: halaman HTML utuh dengan head dan Bootstrap sendiri
-    (tidak memakai @extends layouts.app), navbar disisipkan lewat @include.
-    Tidak ada link daftar di sini karena akun Admin tidak dibuat lewat
-    pendaftaran publik.
-  --}}
   @include('layouts.navbar')
   <div class="card shadow-sm p-4 m-auto" style="width: 100%; max-width: 380px; border-radius: 10px;">
     <div class="text-center mb-4">
@@ -45,26 +39,14 @@
       <p class="text-muted small m-0">Silahkan masuk ke akun Admin</p>
     </div>
 
-    {{--
-      Pesan kilat sukses dari session, misalnya setelah logout, tampil sekali.
-    --}}
     @if (session('success'))
       <div class="alert alert-success small py-2 mb-3">{{ session('success') }}</div>
     @endif
 
-    {{--
-      Pesan error jika login Admin gagal; ditampilkan pesan pertama saja.
-    --}}
     @if ($errors->any())
       <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
     @endif
 
-    {{--
-      Form login Admin dikirim method POST ke route admin.login.submit dengan
-      token @csrf. Field email memakai old('email'); field password bernama
-      pswd (id-nya pwd). Perhatikan: input password Admin ini tidak memakai
-      atribut required, berbeda dari form login Pelanggan dan MUA.
-    --}}
     <form action="{{ route('admin.login.submit') }}" method="POST">
       @csrf
       <div class="mb-3 mt-3">

@@ -9,31 +9,15 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
-// DatabaseSeeder mengisi data awal (data contoh/siap pakai) ke database:
-// satu akun Admin, tiga paket rias, tiga akun MUA, dan satu akun Pelanggan
-// contoh. Jalankan dengan perintah: php artisan db:seed (setelah migrate).
-// Untuk mengulang dari nol: php artisan migrate:fresh --seed menghapus semua
-// tabel, membuat ulang, lalu menjalankan seeder ini.
-// Semua data dibuat dengan updateOrCreate: Laravel mencari baris berdasarkan
-// kunci di array pertama (email atau nama_paket); kalau sudah ada datanya
-// diperbarui, kalau belum ada dibuat baru. Jadi seeder ini aman dijalankan
-// berkali-kali tanpa membuat data dobel.
 class DatabaseSeeder extends Seeder
 {
-    // WithoutModelEvents: event model (misalnya observer) tidak dipicu selama
-    // seeding, supaya pengisian data awal berjalan apa adanya.
     use WithoutModelEvents;
 
     /**
      * Seed the application's database.
      */
-    // run() adalah method yang dijalankan php artisan db:seed. Urutan isinya:
-    // Admin dulu, lalu paket, MUA, dan terakhir pelanggan contoh.
     public function run(): void
     {
-        // Akun Admin disimpan di tabel users (model User). Password yang
-        // ditulis teks biasa di sini otomatis di-hash oleh cast 'hashed'
-        // pada model User sebelum masuk database.
         User::updateOrCreate(
             ['email' => 'admin@siperi.test'],
             [
@@ -42,9 +26,6 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        // Tiga paket contoh dengan harga bertingkat, semuanya berstatus
-        // 'Aktif' sehingga langsung bisa dipilih pelanggan. Kolom is_favorit
-        // tidak diisi di sini, jadi memakai default false dari migration.
         Paket::updateOrCreate(
             ['nama_paket' => 'Paket 1'],
             [
@@ -75,9 +56,6 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        // Tiga akun MUA contoh dengan spesialisasi berbeda, semuanya
-        // berstatus 'Tersedia'. Password-nya di-hash otomatis oleh cast
-        // 'hashed' pada model Mua.
         Mua::updateOrCreate(
             ['email' => 'mua@siperi.test'],
             [
@@ -114,8 +92,6 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        // Satu akun pelanggan contoh untuk mencoba login dan membuat pesanan;
-        // password-nya di-hash otomatis oleh cast 'hashed' model Pelanggan.
         Pelanggan::updateOrCreate(
             ['email' => 'pelanggan@siperi.test'],
             [

@@ -1,10 +1,3 @@
-{{--
-  Dashboard Admin SIPERI dalam satu halaman: statistik ringkas, lalu tab
-  Verifikasi Pembayaran, Kelola Paket, Data MUA, Laporan Pendapatan, dan
-  Galeri Beranda, ditambah modal tambah/edit/tolak di bagian bawah file.
-  Data dari Controller: $totalPesanan, $perluVerifikasi, $totalPendapatan,
-  $pakets, $muas, $laporans, dan $galeris.
---}}
 @extends('layouts.app')
 
 @section('title', 'Dashboard Admin - SIPERI')
@@ -17,19 +10,12 @@
       <h4 class="fw-bold text-brand mb-0">Panel Admin SIPERI</h4>
       <p class="text-muted small mb-0">Verifikasi bukti pembayaran, kelola paket, MUA, dan pendapatan</p>
     </div>
-    {{--
-      Tombol Keluar: form method POST ke route logout dengan token @csrf.
-    --}}
     <form action="{{ route('logout') }}" method="POST">
       @csrf
       <button type="submit" class="btn btn-outline-danger btn-sm">Keluar</button>
     </form>
   </div>
 
-  {{--
-    Pesan kilat sukses dari session setelah aksi Admin berhasil, dan di
-    bawahnya pesan error validasi pertama jika ada isian yang tidak lolos.
-  --}}
   @if (session('success'))
     <div class="alert alert-success small py-2 mb-3">{{ session('success') }}</div>
   @endif
@@ -38,12 +24,6 @@
     <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
   @endif
 
-  {{--
-    Tiga kartu statistik: total pesanan, jumlah pembayaran yang perlu
-    diverifikasi (count dari $perluVerifikasi), dan total pendapatan yang
-    diformat number_format. Operator ?? 0 menjaga angka tetap tampil 0 jika
-    data dari Controller kosong.
-  --}}
   <div class="row g-3 mb-4">
     <div class="col-sm-4">
       <div class="card card-custom shadow-sm p-3 text-center">
@@ -65,12 +45,6 @@
     </div>
   </div>
 
-  {{--
-    Tombol tab Bootstrap: data-bs-target menunjuk panel tab di bawahnya
-    (verifikasi, paket, mua, laporan, galeri), jadi berpindah tab tidak
-    memuat halaman atau route baru. Tab verifikasi menampilkan jumlah
-    pembayaran yang menunggu konfirmasi.
-  --}}
   <ul class="nav nav-tabs mb-4" id="adminTab" role="tablist">
     <li class="nav-item">
       <button class="nav-link active small fw-semibold text-brand" id="verifikasi-tab" data-bs-toggle="tab" data-bs-target="#verifikasi" type="button">
@@ -101,11 +75,6 @@
 
   <div class="tab-content" id="adminTabContent">
 
-    {{--
-      Tab Verifikasi Pembayaran (tab yang aktif pertama kali): tabel bukti
-      transfer DP dan pelunasan yang diunggah pelanggan dan menunggu keputusan
-      Admin, karena pembayaran SIPERI manual lewat transfer dan unggah bukti.
-    --}}
     <div class="tab-pane fade show active" id="verifikasi" role="tabpanel">
       <div class="card card-custom shadow-sm p-4">
         <h6 class="fw-bold text-brand mb-3">Daftar Bukti Pembayaran Menunggu Konfirmasi</h6>
@@ -123,13 +92,6 @@
               </tr>
             </thead>
             <tbody>
-              {{--
-                Satu baris tabel per pesanan yang menunggu verifikasi. Variabel $isDp
-                menentukan apakah yang diverifikasi DP atau pelunasan; dari situ dipilih
-                badge tipe bayar, nominal yang ditampilkan (nominal_dp atau
-                sisa_pelunasan), dan file bukti yang bisa dibuka lewat asset storage di
-                tab baru. Bagian @empty tampil jika tidak ada yang perlu diverifikasi.
-              --}}
               @forelse ($perluVerifikasi ?? [] as $pesanan)
                 @php($isDp = $pesanan->status === 'menunggu_verifikasi_dp')
                 @php($buktiPath = $isDp ? $pesanan->bukti_dp : $pesanan->bukti_pelunasan)
@@ -155,12 +117,6 @@
                     @endif
                   </td>
                   <td>
-                    {{--
-                      Aksi verifikasi: tombol Konfirmasi mengirim form method POST ke route
-                      admin.pesanan.konfirmasi dengan id pesanan dan token @csrf. Tombol Tolak
-                      tidak langsung mengirim, melainkan membuka modal tolak milik pesanan ini
-                      (modalTolak + id) untuk mengisi alasan penolakan.
-                    --}}
                     <div class="d-flex gap-1">
                       <form action="{{ route('admin.pesanan.konfirmasi', $pesanan->id) }}" method="POST">
                         @csrf
@@ -181,10 +137,6 @@
       </div>
     </div>
 
-    {{--
-      Tab Kelola Paket: tabel daftar paket dan harga. Tombol Tambah Paket
-      membuka modal modalTambahPaket di bagian bawah file.
-    --}}
     <div class="tab-pane fade" id="paket" role="tabpanel">
       <div class="card card-custom shadow-sm p-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -202,12 +154,6 @@
               </tr>
             </thead>
             <tbody>
-              {{--
-                Satu baris per paket: nama dan deskripsi, harga terformat, serta badge
-                status (hijau jika Aktif). Tombol Edit membuka modal edit milik paket ini
-                (modalEditPaket + id), sedangkan Hapus berupa link ke route paket.hapus
-                dengan konfirmasi JavaScript sebelum dijalankan.
-              --}}
               @forelse ($pakets ?? [] as $paket)
                 <tr>
                   <td><strong>{{ $paket->nama_paket }}</strong> - {{ $paket->deskripsi }}</td>
@@ -231,10 +177,6 @@
       </div>
     </div>
 
-    {{--
-      Tab Data MUA: tabel mitra MUA. Tombol Tambah MUA membuka modal
-      modalTambahMua; dari sinilah akun MUA dibuatkan oleh Admin.
-    --}}
     <div class="tab-pane fade" id="mua" role="tabpanel">
       <div class="card card-custom shadow-sm p-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -253,12 +195,6 @@
               </tr>
             </thead>
             <tbody>
-              {{--
-                Satu baris per MUA: nama, spesialisasi, kontak, dan badge status
-                (hijau jika Tersedia). Tombol Edit membuka modal edit milik MUA ini
-                (modalEditMua + id), Hapus berupa link ke route mua.hapus dengan
-                konfirmasi JavaScript.
-              --}}
               @forelse ($muas ?? [] as $mua)
                 <tr>
                   <td><strong>{{ $mua->nama_mua }}</strong></td>
@@ -283,9 +219,6 @@
       </div>
     </div>
 
-    {{--
-      Tab Laporan Pendapatan: tabel transaksi yang sudah lunas.
-    --}}
     <div class="tab-pane fade" id="laporan" role="tabpanel">
       <div class="card card-custom shadow-sm p-4">
         <h6 class="fw-bold text-brand mb-3">Laporan Transaksi Pendapatan</h6>
@@ -302,12 +235,6 @@
               </tr>
             </thead>
             <tbody>
-              {{--
-                Satu baris per transaksi lunas: tanggal dari updated_at pesanan yang
-                diformat Carbon, nomor pesanan, pelanggan, paket, dan total masuk dari
-                total_biaya. Badge Lunas ditulis statis karena tab ini hanya memuat
-                transaksi lunas. Bagian @empty tampil jika belum ada transaksi lunas.
-              --}}
               @forelse ($laporans ?? [] as $laporan)
                 <tr>
                   <td>{{ \Carbon\Carbon::parse($laporan->updated_at)->translatedFormat('d M Y') }}</td>
@@ -328,20 +255,11 @@
       </div>
     </div>
 
-    {{--
-      Tab Galeri Beranda: foto hasil rias yang diunggah di sini tampil pada
-      bagian sambutan halaman beranda pelanggan.
-    --}}
     <div class="tab-pane fade" id="galeri" role="tabpanel">
       <div class="card card-custom shadow-sm p-4">
         <h6 class="fw-bold text-brand mb-1">Upload Foto Hasil Rias untuk Halaman Beranda</h6>
         <p class="text-muted small mb-3">Foto yang diunggah di sini akan tampil di bawah sambutan "Selamat Datang di Website SIPERI".</p>
 
-        {{--
-          Form unggah foto galeri: method POST ke route admin.galeri.simpan dengan
-          token @csrf dan enctype multipart/form-data; isinya file foto (wajib) dan
-          keterangan opsional.
-        --}}
         <form action="{{ route('admin.galeri.simpan') }}" method="POST" enctype="multipart/form-data" class="row g-2 align-items-end mb-4">
           @csrf
           <div class="col-md-5">
@@ -358,11 +276,6 @@
         </form>
 
         <div class="row g-3">
-          {{--
-            Grid foto galeri yang sudah diunggah: @forelse menampilkan tiap foto dari
-            storage dan keterangannya, dengan link Hapus ke route admin.galeri.hapus
-            plus konfirmasi JavaScript. Bagian @empty tampil jika galeri kosong.
-          --}}
           @forelse ($galeris ?? [] as $galeri)
             <div class="col-6 col-md-3">
               <div class="border rounded p-2 bg-light text-center h-100 d-flex flex-column justify-content-between">
@@ -387,12 +300,6 @@
 
 </div>
 
-{{--
-  Modal Tambah Paket: form di dalam modal dikirim method POST ke route
-  paket.simpan dengan token @csrf. Field-nya nama_paket, deskripsi, detail,
-  harga, dan status (Aktif/Nonaktif). Tombol Batal menutup modal tanpa
-  mengirim form.
---}}
 <div class="modal fade" id="modalTambahPaket" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <form action="{{ route('paket.simpan') }}" method="POST" class="modal-content">
@@ -434,12 +341,6 @@
   </div>
 </div>
 
-{{--
-  Modal Edit Paket dibuat satu per paket lewat @foreach, id-nya disamakan
-  dengan target tombol Edit di tabel. Form method POST ke route
-  paket.update dengan id paket dan token @csrf; tiap field terisi nilai
-  paket saat ini dan @selected menandai status yang sedang berlaku.
---}}
 @foreach ($pakets ?? [] as $paket)
   <div class="modal fade" id="modalEditPaket{{ $paket->id }}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
@@ -483,12 +384,6 @@
   </div>
 @endforeach
 
-{{--
-  Modal Tambah MUA: form method POST ke route mua.simpan dengan token @csrf
-  dan enctype multipart/form-data karena bisa mengunggah foto MUA. Field
-  password di modal ini bernama password (berbeda dari field pswd pada form
-  login), dan status MUA dipilih Tersedia atau Libur.
---}}
 <div class="modal fade" id="modalTambahMua" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <form action="{{ route('mua.simpan') }}" method="POST" enctype="multipart/form-data" class="modal-content">
@@ -542,12 +437,6 @@
   </div>
 </div>
 
-{{--
-  Modal Edit MUA dibuat satu per MUA lewat @foreach. Form method POST ke
-  route mua.update dengan id MUA, token @csrf, dan multipart/form-data untuk
-  foto pengganti opsional; field terisi data MUA saat ini, @selected
-  menandai statusnya, dan tidak ada field password pada form edit ini.
---}}
 @foreach ($muas ?? [] as $mua)
   <div class="modal fade" id="modalEditMua{{ $mua->id }}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
@@ -599,12 +488,6 @@
   </div>
 @endforeach
 
-{{--
-  Modal Tolak Pembayaran dibuat satu per pesanan yang menunggu verifikasi,
-  id-nya disamakan dengan target tombol Tolak di tabel. Form method POST ke
-  route admin.pesanan.tolak dengan id pesanan dan token @csrf; alasan
-  penolakan wajib diisi dan nantinya tampil di kartu pesanan pelanggan.
---}}
 @foreach ($perluVerifikasi ?? [] as $pesanan)
   <div class="modal fade" id="modalTolak{{ $pesanan->id }}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">

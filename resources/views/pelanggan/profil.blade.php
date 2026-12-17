@@ -1,7 +1,3 @@
-{{--
-  Halaman Profil Pelanggan: mengubah nama, email, dan nomor HP akun yang
-  sedang login. Data dari Controller: $pelanggan milik session login.
---}}
 @extends('layouts.app')
 
 @section('title', 'Profil Pelanggan - SIPERI')
@@ -12,17 +8,10 @@
     <h3 class="fw-bold text-brand mb-1">Profil Pelanggan</h3>
     <p class="text-muted small mb-4">Ubah nama, email, dan nomor HP akun Anda.</p>
 
-    {{--
-      Pesan kilat sukses dari session setelah profil berhasil disimpan.
-    --}}
     @if (session('success'))
       <div class="alert alert-success small py-2 mb-4">{{ session('success') }}</div>
     @endif
 
-    {{--
-      Daftar semua pesan error validasi lewat @foreach atas $errors->all(),
-      satu baris untuk tiap error.
-    --}}
     @if ($errors->any())
       <div class="alert alert-danger small py-2 mb-4">
         <ul class="mb-0 ps-3">
@@ -33,13 +22,6 @@
       </div>
     @endif
 
-    {{--
-      Form profil dikirim method POST ke route pelanggan.profil.update dengan
-      token @csrf. Field nama_lengkap, email, dan no_hp terisi data pelanggan
-      saat ini; pola old('field', nilai lama) mempertahankan isian terakhir
-      jika validasi gagal. Email di sini adalah email untuk login Pelanggan.
-      Form ini tidak memuat field password.
-    --}}
     <form action="{{ route('pelanggan.profil.update') }}" method="POST">
       @csrf
 
@@ -67,9 +49,6 @@
       </button>
 
       <div class="text-center mt-3">
-        {{--
-          Link kembali ke Pesanan Saya tanpa menyimpan perubahan.
-        --}}
         <a href="{{ route('pesanan_saya') }}" class="small text-decoration-none fw-semibold" style="color: #633a3a;">
           <i class="bi bi-arrow-left"></i> Kembali ke Pesanan Saya
         </a>

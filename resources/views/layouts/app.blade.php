@@ -1,19 +1,8 @@
-{{--
-  Layout utama SIPERI: kerangka HTML bersama untuk halaman Pelanggan,
-  dashboard Admin, dan dashboard MUA. Halaman yang memakai @extends
-  layouts.app mengisi judul lewat section title dan isi lewat section
-  content; CSS/JS tambahan per halaman bisa dititipkan lewat stack styles
-  dan stack scripts.
---}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {{--
-    Judul tab browser diambil dari section title halaman; teks kedua adalah
-    judul bawaan jika halaman tidak mengisi section title.
-  --}}
   <title>@yield('title', 'SIPERI - Sistem Pemesanan Paket Rias dan Resepsi')</title>
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -76,27 +65,16 @@
       border-radius: 10px;
     }
   </style>
-  {{--
-    Tempat CSS tambahan yang dititipkan halaman lewat @push('styles').
-  --}}
   @stack('styles')
 </head>
 <body>
 
-  {{--
-    Navbar bersama disisipkan dari layouts.navbar, lalu isi halaman dari
-    section content ditampilkan di dalam main lewat @yield('content').
-  --}}
   @include('layouts.navbar')
 
   <main class="main-content">
     @yield('content')
   </main>
 
-  {{--
-    Kaki halaman: tahun berjalan dari date('Y') serta link Portal MUA dan
-    Portal Admin menuju halaman login masing-masing role.
-  --}}
   <footer class="py-4 mt-auto border-top text-center text-muted small" style="border-color: #e5e7eb !important;">
     <div class="container">
       <div class="row align-items-center gy-2">
@@ -116,10 +94,6 @@
     </div>
   </footer>
 
-  {{--
-    JavaScript Bootstrap (untuk tab, modal, dan komponen interaktif lain),
-    lalu stack scripts untuk JS tambahan titipan halaman.
-  --}}
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   @stack('scripts')
 </body>

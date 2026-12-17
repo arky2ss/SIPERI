@@ -32,11 +32,6 @@
 </head>
 
 <body>
-  {{--
-    Halaman Login Pelanggan. Berbeda dari halaman pelanggan lain, file auth
-    ini halaman HTML utuh (punya head dan Bootstrap sendiri, tidak memakai
-    @extends layouts.app) dan hanya menyisipkan navbar lewat @include.
-  --}}
   @include('layouts.navbar')
 
   <div class="card shadow-sm p-4 m-auto" style="width: 100%; max-width: 380px; border-radius: 10px;">
@@ -45,29 +40,14 @@
       <p class="text-muted small m-0">Silahkan masuk ke akun Pelanggan</p>
     </div>
 
-    {{--
-      Pesan kilat sukses dari session, misalnya setelah selesai mendaftar atau
-      setelah keluar (logout), tampil satu kali.
-    --}}
     @if (session('success'))
       <div class="alert alert-success small py-2 mb-3">{{ session('success') }}</div>
     @endif
 
-    {{--
-      Pesan error jika login gagal atau validasi tidak lolos; ditampilkan
-      pesan pertama saja.
-    --}}
     @if ($errors->any())
       <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
     @endif
 
-    {{--
-      Form login dikirim method POST ke route pelanggan.login.submit dengan
-      token @csrf. Field email memakai old('email') agar tetap terisi setelah
-      gagal login, sedangkan field password bernama pswd (id-nya pwd) dan
-      sengaja tidak diisi ulang. Controller memeriksa email dan password ini
-      lalu menyimpan session pelanggan jika cocok.
-    --}}
     <form action="{{ route('pelanggan.login.submit') }}" method="POST">
       @csrf
       <div class="mb-3 mt-3">
@@ -83,9 +63,6 @@
       <button type="submit" class="btn btn-custom btn-sm w-100 py-2 fw-semibold">MASUK</button>
 
       <div class="text-center mt-3 small text-muted">
-        {{--
-          Link Daftar menuju halaman register_pelanggan bagi yang belum punya akun.
-        --}}
         Belum punya akun? <a href="{{ route('register_pelanggan') }}" class="text-decoration-none fw-semibold" style="color: #633a3a;">Daftar</a>
       </div>
     </form>
