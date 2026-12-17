@@ -1,3 +1,9 @@
+{{--
+  Halaman Pelunasan, langkah 6: setelah layanan selesai, pelanggan transfer
+  sisa pembayaran secara manual lalu mengunggah bukti transfer untuk
+  diverifikasi Admin (bukan payment gateway otomatis). Data dari Controller:
+  $pesanan yang siap dilunasi (bisa kosong).
+--}}
 @extends('layouts.app')
 
 @section('title', 'Pelunasan Pembayaran - SIPERI')
@@ -11,20 +17,35 @@
       <p class="text-muted small mb-0">Langkah 6: Unggah bukti pelunasan setelah layanan selesai dilakukan</p>
     </div>
 
+    {{--
+      Pesan kilat sukses dari session setelah redirect, tampil satu kali.
+    --}}
     @if (session('success'))
       <div class="alert alert-success small py-2 mb-3">{{ session('success') }}</div>
     @endif
 
+    {{--
+      Peringatan jika belum ada pesanan yang siap dilunasi, dengan link ke
+      Pesanan Saya untuk memeriksa status pesanan.
+    --}}
     @if (! $pesanan)
       <div class="alert alert-warning small py-2 mb-3">
         Belum ada pesanan yang siap dilunasi. Silakan cek status pesanan Anda di <a href="{{ route('pesanan_saya') }}" class="fw-semibold text-decoration-none" style="color: #633a3a;">Pesanan Saya</a>.
       </div>
     @endif
 
+    {{--
+      Pesan error validasi unggahan bukti pelunasan; ditampilkan pesan pertama.
+    --}}
     @if ($errors->any())
       <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
     @endif
 
+    {{--
+      Ringkasan tagihan: nomor pesanan, layanan (paket dan MUA), total biaya,
+      DP yang sudah dibayar, dan sisa pelunasan ($pesanan->sisa_pelunasan).
+      Jika $pesanan kosong, nilai contoh statis dipakai sebagai cadangan.
+    --}}
     <div class="p-3 mb-4 rounded-2" style="background-color: #ede8dc; border: 1px solid #e0d8c8;">
       <div class="d-flex justify-content-between small mb-1">
         <span class="text-secondary">No. Pesanan:</span>
@@ -51,10 +72,20 @@
     </div>
 
     <div class="card p-3 mb-4 bg-light border-0 small">
+      {{--
+        Rekening tujuan transfer pelunasan yang ditulis statis di view ini.
+      --}}
       <div class="text-secondary mb-1">Transfer Pelunasan ke Rekening:</div>
       <strong>BCA: 123-456-7890 (a.n. SIPERI Wedding Organizer)</strong>
     </div>
 
+    {{--
+      Form unggah bukti pelunasan. Jika ada pesanan, dikirim method POST ke
+      route pesanan.simpan_pelunasan dengan id pesanan, token @csrf, dan
+      enctype multipart/form-data untuk file bukti_pelunasan; bank_pengirim
+      memakai old() agar isian bertahan setelah gagal validasi. Jika tidak ada
+      pesanan, form hanya GET ke pesanan_saya dan tombol kirim dinonaktifkan.
+    --}}
     <form action="{{ $pesanan ? route('pesanan.simpan_pelunasan', $pesanan->id) : route('pesanan_saya') }}"
       method="{{ $pesanan ? 'POST' : 'GET' }}"
       enctype="multipart/form-data">
@@ -72,11 +103,18 @@
         <div class="form-text small">Unggah struk atau bukti transfer sisa pembayaran.</div>
       </div>
 
+      {{--
+        Tombol kirim bukti pelunasan; disabled saat tidak ada pesanan yang
+        siap dilunasi.
+      --}}
       <button type="submit" class="btn btn-custom w-100 py-2 fw-semibold mt-3" @if (! $pesanan) disabled @endif>
         Kirim Bukti Pelunasan
       </button>
 
       <div class="text-center mt-3">
+        {{--
+          Link kembali ke daftar Pesanan Saya.
+        --}}
         <a href="{{ route('pesanan_saya') }}" class="small text-decoration-none fw-semibold" style="color: #633a3a;">
           <i class="bi bi-arrow-left"></i> Kembali ke Pesanan Saya
         </a>

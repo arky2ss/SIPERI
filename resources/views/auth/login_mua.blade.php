@@ -32,6 +32,11 @@
 </head>
 
 <body>
+  {{--
+    Halaman Login MUA: halaman HTML utuh dengan head dan Bootstrap sendiri
+    (tidak memakai @extends layouts.app), navbar disisipkan lewat @include.
+    Tidak ada link daftar karena akun MUA dibuatkan oleh Admin.
+  --}}
   @include('layouts.navbar')
 
   <div class="card shadow-sm p-4 m-auto" style="width: 100%; max-width: 380px; border-radius: 10px;">
@@ -40,14 +45,25 @@
       <p class="text-muted small m-0">Silahkan masuk ke akun MUA</p>
     </div>
 
+    {{--
+      Pesan kilat sukses dari session, misalnya setelah logout, tampil sekali.
+    --}}
     @if (session('success'))
       <div class="alert alert-success small py-2 mb-3">{{ session('success') }}</div>
     @endif
 
+    {{--
+      Pesan error jika login MUA gagal; ditampilkan pesan pertama saja.
+    --}}
     @if ($errors->any())
       <div class="alert alert-danger small py-2 mb-3">{{ $errors->first() }}</div>
     @endif
 
+    {{--
+      Form login MUA dikirim method POST ke route mua.login.submit dengan token
+      @csrf. Field email memakai old('email'); field password bernama pswd
+      (id-nya pwd) dan wajib diisi (required).
+    --}}
     <form action="{{ route('mua.login.submit') }}" method="POST">
       @csrf
       <div class="mb-3 mt-3">
